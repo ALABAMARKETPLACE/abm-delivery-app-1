@@ -31,10 +31,24 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
 
 # typescript
 *.tsbuildinfo
+
+# Build artifacts and sensitive files
+*.apk
+*.aab
+*.ipa
+build-output.log
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Scripts with sensitive data
+get-sha1.sh
 
 app-example
 
