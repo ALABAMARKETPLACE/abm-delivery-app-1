@@ -117,7 +117,15 @@ export class NetworkStatusService extends SimpleEventEmitter {
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
-        const response = await fetch("https://www.google.com/favicon.ico", {
+        // Try multiple endpoints for better reliability
+        const endpoints = [
+          "https://www.google.com/favicon.ico",
+          "https://www.cloudflare.com/favicon.ico",
+          "https://dns.google/favicon.ico",
+        ];
+
+        // Try the first endpoint
+        const response = await fetch(endpoints[0], {
           method: "HEAD",
           signal: controller.signal as any,
         });
@@ -170,31 +178,34 @@ export class NetworkStatusService extends SimpleEventEmitter {
    * Setup periodic network checks
    */
   private setupPeriodicCheck(): void {
-    // Disabled periodic checks to reduce noise - only check on demand
-    // const checkInterval = setInterval(async () => {
-    //   try {
-    //     const isReachable = await this.testInternetConnectivity();
-    //     const previousState = { ...this.currentState };
-    //     this.currentState = {
-    //       isConnected: isReachable,
-    //       isInternetReachable: isReachable,
-    //       connectionType: isReachable ? "wifi" : "none",
-    //     };
-    //     // Check if connection state changed
-    //     if (previousState.isConnected !== this.currentState.isConnected) {
-    //       if (this.currentState.isConnected) {
-    //         console.log("✅ Network connected");
-    //         this.emit("connected");
-    //       } else {
-    //         console.log("❌ Network disconnected");
-    //         this.emit("disconnected");
-    //       }
-    //     }
-    //   } catch (error) {
-    //     console.error("❌ Error checking network status:", error);
-    //   }
-    // }, 5000); // Check every 5 seconds
-    // this.unsubscribe = () => clearInterval(checkInterval);
+    // Enable periodic checks every 10 seconds
+    const checkInterval = setInterval(async () => {
+      try {
+        const isReachable = await this.testInternetConnectivity();
+        const previousState = { ...this.currentState };
+
+        this.currentState = {
+          isConnected: isReachable,
+          isInternetReachable: isReachable,
+          connectionType: isReachable ? "wifi" : "none",
+        };
+
+        // Check if connection state changed
+        if (previousState.isConnected !== this.currentState.isConnected) {
+          if (this.currentState.isConnected) {
+            console.log("✅ Network connected");
+            this.emit("connected");
+          } else {
+            console.log("❌ Network disconnected");
+            this.emit("disconnected");
+          }
+        }
+      } catch (error) {
+        console.error("❌ Error checking network status:", error);
+      }
+    }, 10000); // Check every 10 seconds
+
+    this.unsubscribe = () => clearInterval(checkInterval);
   }
 }
 

@@ -7,7 +7,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // API Configuration
 const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL || "http://192.168.43.85:3002/api/v1";
+  process.env.EXPO_PUBLIC_API_URL ||
+  process.env.EXPO_PUBLIC_API_BASE_URL ||
+  "http://192.168.43.85:3002/api/v1";
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -27,6 +29,9 @@ class ApiClient {
   private isRefreshing = false;
   private failedQueue: ((token: string) => void)[] = [];
   private onLogout?: () => void;
+  private readonly MAX_RETRIES = 3;
+  private readonly RETRY_DELAY = 1000;
+  private readonly TIMEOUT = 30000;
 
   setLogoutCallback(callback: () => void) {
     this.onLogout = callback;
@@ -35,7 +40,7 @@ class ApiClient {
   constructor() {
     this.client = axios.create({
       baseURL: API_BASE_URL,
-      timeout: 30000,
+      timeout: this.TIMEOUT,
       headers: {
         "Content-Type": "application/json",
       },
@@ -74,16 +79,67 @@ class ApiClient {
         return response;
       },
       async (error: any) => {
-        console.error(`❌ Response error:`, {
-          url: error.config?.url,
-          message: error.message,
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-        });
+        const isNetworkError =
+          error.code === "ECONNABORTED" ||
+          error.code === "ETIMEDOUT" ||
+          error.message === "Network Error" ||
+          !error.response;
+
+        // Don't log 401 errors for logout endpoint (expected when tokens expired)
+        const isLogoutRequest = error.config?.url?.includes("/auth/logout");
+        const isExpectedLogoutError =
+          isLogoutRequest && error.response?.status === 401;
+
+        if (!isExpectedLogoutError) {
+          console.error(`❌ Response error:`, {
+            url: error.config?.url,
+            message: error.message,
+            code: error.code,
+            status: error.response?.status,
+            statusText: error.response?.statusText,
+            isNetworkError,
+          });
+        }
 
         const originalRequest = error.config;
 
+        // Handle network errors with retry
+        if (isNetworkError && !originalRequest._networkRetry) {
+          const retryCount = originalRequest._retryCount || 0;
+          if (retryCount < this.MAX_RETRIES) {
+            originalRequest._networkRetry = true;
+            originalRequest._retryCount = retryCount + 1;
+
+            console.log(
+              `🔄 Retrying request (${retryCount + 1}/${this.MAX_RETRIES})...`
+            );
+
+            // Wait before retrying
+            await new Promise((resolve) =>
+              setTimeout(resolve, this.RETRY_DELAY * retryCount)
+            );
+
+            originalRequest._networkRetry = false;
+            return this.client(originalRequest);
+          } else {
+            console.error(`❌ Max retries (${this.MAX_RETRIES}) exceeded`);
+            throw {
+              ...error,
+              message:
+                "Network request failed. Please check your internet connection.",
+              isNetworkError: true,
+            };
+          }
+        }
+
         if (error.response?.status === 401 && !originalRequest._retry) {
+          // Check if this is a login or logout request - don't try to refresh
+          const isLoginRequest = originalRequest.url?.includes("/auth/login");
+          const isLogoutRequest = originalRequest.url?.includes("/auth/logout");
+          if (isLoginRequest || isLogoutRequest) {
+            return Promise.reject(error);
+          }
+
           if (this.isRefreshing) {
             return new Promise((resolve) => {
               this.failedQueue.push((token) => {
@@ -99,7 +155,12 @@ class ApiClient {
           try {
             const refreshToken = await AsyncStorage.getItem("refreshToken");
             if (!refreshToken) {
-              throw new Error("No refresh token available");
+              console.log(
+                "⚠️ No refresh token available, skipping token refresh"
+              );
+              this.isRefreshing = false;
+              this.failedQueue = [];
+              return Promise.reject(error);
             }
 
             const response = await axios.post<ApiResponse<TokenData>>(
@@ -119,19 +180,23 @@ class ApiClient {
 
               return this.client(originalRequest);
             }
-          } catch (err) {
-            // Token refresh failed, logout user
-            await AsyncStorage.removeItem("authToken");
-            await AsyncStorage.removeItem("refreshToken");
-            this.failedQueue = [];
-            // Trigger logout event and notify user
-            if (this.onLogout) {
-              this.onLogout();
+          } catch (err: any) {
+            // Only clear tokens and logout if it's actually a token refresh failure
+            // Not if there was no refresh token to begin with
+            const isTokenRefreshFailure =
+              err.response?.status === 401 || err.response?.status === 403;
+
+            if (isTokenRefreshFailure) {
+              // Token refresh failed, logout user
+              await AsyncStorage.removeItem("authToken");
+              await AsyncStorage.removeItem("refreshToken");
+              this.failedQueue = [];
+              // Trigger logout event and notify user
+              if (this.onLogout) {
+                this.onLogout();
+              }
             }
-            // Optionally, show a message (replace with your UI notification system)
-            if (typeof global !== "undefined" && global.alert) {
-              global.alert("Session expired. Please log in again.");
-            }
+
             throw err;
           } finally {
             this.isRefreshing = false;
@@ -179,18 +244,43 @@ class ApiClient {
       });
       return response.data;
     } catch (error: any) {
-      console.error(`❌ POST ${url} failed:`, {
-        message: error.message,
-        code: error.code,
-        status: error.response?.status,
-        data: error.response?.data,
-        isNetworkError: error.message === "Network Error",
-        config: {
-          baseURL: API_BASE_URL,
-          timeout: this.client.defaults.timeout,
-        },
-      });
-      throw error.response?.data || { success: false, message: error.message };
+      const isNetworkError =
+        error.isNetworkError ||
+        error.code === "ECONNABORTED" ||
+        error.code === "ETIMEDOUT" ||
+        error.message === "Network Error" ||
+        !error.response;
+
+      // Don't log 401 errors for logout endpoint (expected when tokens expired)
+      const isLogoutRequest = url.includes("/auth/logout");
+      const isExpectedLogoutError =
+        isLogoutRequest && error.response?.status === 401;
+
+      if (!isExpectedLogoutError) {
+        console.error(`❌ POST ${url} failed:`, {
+          message: error.message,
+          code: error.code,
+          status: error.response?.status,
+          data: error.response?.data,
+          isNetworkError,
+          config: {
+            baseURL: API_BASE_URL,
+            timeout: this.client.defaults.timeout,
+          },
+        });
+      }
+
+      const errorMessage = isNetworkError
+        ? "Network request failed. Please check your internet connection and try again."
+        : error.response?.data?.message || error.message || "An error occurred";
+
+      throw (
+        error.response?.data || {
+          success: false,
+          message: errorMessage,
+          isNetworkError,
+        }
+      );
     }
   }
 

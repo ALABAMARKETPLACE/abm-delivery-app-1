@@ -10,6 +10,11 @@ import { ExternalOrdersService } from "./external-orders.service";
 import { offlineQueueService, QueuedOperation } from "./offline-queue.service";
 import { networkStatusService } from "./network-status.service";
 import { showToast } from "@/utils/toast";
+import {
+  NetworkConfig,
+  getRetryDelay,
+  getErrorMessage,
+} from "@/src/config/network.config";
 
 export interface OperationResult {
   success: boolean;
@@ -50,21 +55,23 @@ export class ReliableOperationsService {
         const operationId = await offlineQueueService.addOperation(
           "accept_order",
           { orderId, isExternal },
-          5
+          NetworkConfig.MAX_OPERATION_RETRIES
         );
 
         return {
           success: false,
-          message: "Operation queued. Will retry when connection is available.",
+          message: NetworkConfig.MESSAGES.OPERATION_QUEUED,
           queuedOffline: true,
           operationId,
         };
       }
 
       // Attempt with retry logic
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= NetworkConfig.MAX_RETRIES; attempt++) {
         try {
-          console.log(`🔄 Accept order attempt ${attempt}/3`);
+          console.log(
+            `🔄 Accept order attempt ${attempt}/${NetworkConfig.MAX_RETRIES}`
+          );
 
           let response;
           if (isExternal) {
@@ -83,9 +90,9 @@ export class ReliableOperationsService {
             const errorMsg = new Error(
               response.message || "Failed to accept order"
             );
-            if (attempt < 3) {
+            if (attempt < NetworkConfig.MAX_RETRIES) {
               // Wait before retrying
-              await this.delay(1000 * attempt);
+              await this.delay(getRetryDelay(attempt));
             } else {
               throw errorMsg;
             }
@@ -93,16 +100,16 @@ export class ReliableOperationsService {
         } catch (error) {
           console.warn(`⚠️ Attempt ${attempt} failed:`, error);
 
-          if (attempt < 3) {
+          if (attempt < NetworkConfig.MAX_RETRIES) {
             // Check connection before retrying
             const stillConnected =
               await networkStatusService.testInternetConnectivity();
             if (!stillConnected) {
-              throw new Error("Connection lost during operation");
+              throw new Error(NetworkConfig.MESSAGES.CONNECTION_LOST);
             }
 
             // Wait before retrying with exponential backoff
-            await this.delay(1000 * attempt);
+            await this.delay(getRetryDelay(attempt));
           } else {
             throw error;
           }
@@ -114,7 +121,7 @@ export class ReliableOperationsService {
       const operationId = await offlineQueueService.addOperation(
         "accept_order",
         { orderId, isExternal },
-        5
+        NetworkConfig.MAX_OPERATION_RETRIES
       );
 
       return {
@@ -127,7 +134,7 @@ export class ReliableOperationsService {
       console.error("❌ Error accepting order:", error);
       return {
         success: false,
-        message: error.message || "Failed to accept order. Please try again.",
+        message: getErrorMessage(error),
       };
     }
   }
@@ -152,22 +159,23 @@ export class ReliableOperationsService {
         const operationId = await offlineQueueService.addOperation(
           "assign_driver",
           { driverId, orderId },
-          5
+          NetworkConfig.MAX_OPERATION_RETRIES
         );
 
         return {
           success: false,
-          message:
-            "Assignment queued. Will retry when connection is available.",
+          message: NetworkConfig.MESSAGES.OPERATION_QUEUED,
           queuedOffline: true,
           operationId,
         };
       }
 
       // Attempt with retry logic
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= NetworkConfig.MAX_RETRIES; attempt++) {
         try {
-          console.log(`🔄 Assign driver attempt ${attempt}/3`);
+          console.log(
+            `🔄 Assign driver attempt ${attempt}/${NetworkConfig.MAX_RETRIES}`
+          );
 
           const response = await DriversService.assignToOrder(
             driverId,
@@ -184,8 +192,8 @@ export class ReliableOperationsService {
             const errorMsg = new Error(
               response.message || "Failed to assign driver"
             );
-            if (attempt < 3) {
-              await this.delay(1000 * attempt);
+            if (attempt < NetworkConfig.MAX_RETRIES) {
+              await this.delay(getRetryDelay(attempt));
             } else {
               throw errorMsg;
             }
@@ -193,16 +201,16 @@ export class ReliableOperationsService {
         } catch (error) {
           console.warn(`⚠️ Attempt ${attempt} failed:`, error);
 
-          if (attempt < 3) {
+          if (attempt < NetworkConfig.MAX_RETRIES) {
             // Check connection before retrying
             const stillConnected =
               await networkStatusService.testInternetConnectivity();
             if (!stillConnected) {
-              throw new Error("Connection lost during operation");
+              throw new Error(NetworkConfig.MESSAGES.CONNECTION_LOST);
             }
 
             // Wait before retrying with exponential backoff
-            await this.delay(1000 * attempt);
+            await this.delay(getRetryDelay(attempt));
           } else {
             throw error;
           }
@@ -214,7 +222,7 @@ export class ReliableOperationsService {
       const operationId = await offlineQueueService.addOperation(
         "assign_driver",
         { driverId, orderId },
-        5
+        NetworkConfig.MAX_OPERATION_RETRIES
       );
 
       return {
@@ -227,9 +235,7 @@ export class ReliableOperationsService {
       console.error("❌ Error assigning driver:", error);
       return {
         success: false,
-        message:
-          error.message ||
-          "Failed to assign driver. Please check your connection and try again.",
+        message: getErrorMessage(error),
       };
     }
   }
@@ -312,7 +318,7 @@ export class ReliableOperationsService {
    * Check connectivity and wait if needed
    */
   private async checkAndWaitForConnection(
-    timeoutMs: number = 5000
+    timeoutMs: number = NetworkConfig.CONNECTION_WAIT_TIMEOUT
   ): Promise<boolean> {
     const isConnected = networkStatusService.isConnected();
 
@@ -327,7 +333,7 @@ export class ReliableOperationsService {
     const restored = await networkStatusService.waitForConnection(timeoutMs);
 
     if (restored) {
-      showToast.success("Connection restored");
+      showToast.success(NetworkConfig.MESSAGES.CONNECTION_RESTORED);
     }
 
     return restored;

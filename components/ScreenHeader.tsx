@@ -7,7 +7,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, DrawerActions } from "@react-navigation/native";
 // Removed unused ThemedText import
 import { IconSymbol } from "@/components/ui/icon-symbol";
 
@@ -63,7 +63,17 @@ export function ScreenHeader({
       <View style={styles.headerShadow}>
         {showMenu ? (
           <TouchableOpacity
-            onPress={() => navigation.openDrawer()}
+            onPress={() => {
+              try {
+                navigation.dispatch(DrawerActions.openDrawer());
+              } catch (error) {
+                // Fallback: go back or do nothing if no drawer
+                console.log("No drawer navigator found");
+                if (navigation.canGoBack()) {
+                  navigation.goBack();
+                }
+              }
+            }}
             style={styles.button}
             accessibilityLabel="Open menu"
           >

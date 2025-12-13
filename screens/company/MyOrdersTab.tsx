@@ -463,34 +463,46 @@ export function MyOrdersTab({
               </View>
 
               {/* Assign Driver Button */}
-              {!order.assignedDriver && (
-                <TouchableOpacity
-                  style={styles.assignButton}
-                  onPress={() => onAssignDriver(order)}
-                  activeOpacity={0.8}
+              <TouchableOpacity
+                style={[
+                  styles.assignButton,
+                  (order.assignedDriver || (order as any).driver) && styles.assignButtonDisabled,
+                ]}
+                onPress={() => !(order.assignedDriver || (order as any).driver) && onAssignDriver(order)}
+                activeOpacity={(order.assignedDriver || (order as any).driver) ? 1 : 0.8}
+                disabled={!!(order.assignedDriver || (order as any).driver)}
+              >
+                <LinearGradient
+                  colors={
+                    (order.assignedDriver || (order as any).driver)
+                      ? ["#9CA3AF", "#6B7280"]
+                      : ["#D84315", "#FF6E40"]
+                  }
+                  style={styles.buttonGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
                 >
-                  <LinearGradient
-                    colors={["#D84315", "#FF6E40"]}
-                    style={styles.buttonGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
+                  <Ionicons
+                    name={
+                      (order.assignedDriver || (order as any).driver) ? "checkmark-circle" : "person-add"
+                    }
+                    size={isSmallDevice ? 16 : 18}
+                    color="#ffffff"
+                  />
+                  <Text
+                    style={[
+                      styles.buttonText,
+                      { fontSize: isSmallDevice ? 14 : 15 },
+                    ]}
                   >
-                    <Ionicons
-                      name="person-add"
-                      size={isSmallDevice ? 16 : 18}
-                      color="#ffffff"
-                    />
-                    <Text
-                      style={[
-                        styles.buttonText,
-                        { fontSize: isSmallDevice ? 14 : 15 },
-                      ]}
-                    >
-                      Assign Driver
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              )}
+                    {(order.assignedDriver || (order as any).driver) ? "Driver Assigned" : "Assign Driver"}
+                  </Text>
+                    ]}
+                  >
+                    {order.assignedDriver ? "Driver Assigned" : "Assign Driver"}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
             </View>
           </Animated.View>
         );
@@ -728,6 +740,17 @@ const styles = StyleSheet.create({
       },
       android: {
         elevation: 8,
+      },
+    }),
+  },
+  assignButtonDisabled: {
+    opacity: 0.6,
+    ...Platform.select({
+      ios: {
+        shadowOpacity: 0.2,
+      },
+      android: {
+        elevation: 2,
       },
     }),
   },

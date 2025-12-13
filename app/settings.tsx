@@ -4,14 +4,18 @@ import {
   TouchableOpacity,
   Alert,
   ScrollView,
+  Dimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Footer } from "@/components/common/Footer";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors, Spacing, BorderRadius, FontWeights } from "@/constants/theme";
 import { Ionicons } from "@expo/vector-icons";
+
+const { width } = Dimensions.get("window");
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -109,6 +113,11 @@ export default function SettingsScreen() {
           <Ionicons name="log-out" size={20} color={Colors.textOnPrimary} />
           <ThemedText style={styles.logoutButtonText}>Logout</ThemedText>
         </TouchableOpacity>
+
+        {/* Footer with full width */}
+        <View style={styles.footerContainer}>
+          <Footer />
+        </View>
       </ScrollView>
     </ThemedView>
   );
@@ -172,5 +181,10 @@ const styles = StyleSheet.create({
     color: Colors.textOnPrimary,
     fontWeight: FontWeights.bold,
     fontSize: 16,
+  },
+  footerContainer: {
+    marginTop: Spacing.xl,
+    marginHorizontal: -Spacing.lg,
+    width: width,
   },
 });

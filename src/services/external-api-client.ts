@@ -24,6 +24,9 @@ class ExternalApiClient {
   private isRefreshing = false;
   private failedQueue: ((token: string) => void)[] = [];
   private onLogout?: () => void;
+  private readonly MAX_RETRIES = 3;
+  private readonly RETRY_DELAY = 1000;
+  private readonly TIMEOUT = 30000;
 
   setLogoutCallback(callback: () => void) {
     this.onLogout = callback;
@@ -32,7 +35,7 @@ class ExternalApiClient {
   constructor() {
     this.client = axios.create({
       baseURL: EXTERNAL_SERVER_URL,
-      timeout: 30000,
+      timeout: this.TIMEOUT,
       headers: {
         "Content-Type": "application/json",
       },
@@ -71,16 +74,54 @@ class ExternalApiClient {
         return response;
       },
       async (error: any) => {
+        const isNetworkError =
+          error.code === "ECONNABORTED" ||
+          error.code === "ETIMEDOUT" ||
+          error.message === "Network Error" ||
+          !error.response;
+
         // Silent error handling - only log critical errors
-        if (error.response?.status >= 500) {
+        if (error.response?.status >= 500 || isNetworkError) {
           console.error(`❌ External API error:`, {
             url: error.config?.url,
             status: error.response?.status,
             statusText: error.response?.statusText,
+            code: error.code,
+            isNetworkError,
           });
         }
 
         const originalRequest = error.config;
+
+        // Handle network errors with retry
+        if (isNetworkError && !originalRequest._networkRetry) {
+          const retryCount = originalRequest._retryCount || 0;
+          if (retryCount < this.MAX_RETRIES) {
+            originalRequest._networkRetry = true;
+            originalRequest._retryCount = retryCount + 1;
+
+            console.log(
+              `🔄 Retrying external request (${retryCount + 1}/${this.MAX_RETRIES})...`
+            );
+
+            await new Promise((resolve) =>
+              setTimeout(resolve, this.RETRY_DELAY * retryCount)
+            );
+
+            originalRequest._networkRetry = false;
+            return this.client(originalRequest);
+          } else {
+            console.error(
+              `❌ Max retries (${this.MAX_RETRIES}) exceeded for external API`
+            );
+            throw {
+              ...error,
+              message:
+                "Network request failed. Please check your internet connection.",
+              isNetworkError: true,
+            };
+          }
+        }
 
         if (error.response?.status === 401 && !originalRequest._retry) {
           if (this.isRefreshing) {
@@ -187,18 +228,36 @@ class ExternalApiClient {
       });
       return response.data;
     } catch (error: any) {
+      const isNetworkError =
+        error.isNetworkError ||
+        error.code === "ECONNABORTED" ||
+        error.code === "ETIMEDOUT" ||
+        error.message === "Network Error" ||
+        !error.response;
+
       console.error(`❌ EXTERNAL POST ${url} failed:`, {
         message: error.message,
         code: error.code,
         status: error.response?.status,
         data: error.response?.data,
-        isNetworkError: error.message === "Network Error",
+        isNetworkError,
         config: {
           baseURL: EXTERNAL_SERVER_URL,
           timeout: this.client.defaults.timeout,
         },
       });
-      throw error.response?.data || { success: false, message: error.message };
+
+      const errorMessage = isNetworkError
+        ? "Network request failed. Please check your internet connection and try again."
+        : error.response?.data?.message || error.message || "An error occurred";
+
+      throw (
+        error.response?.data || {
+          success: false,
+          message: errorMessage,
+          isNetworkError,
+        }
+      );
     }
   }
 

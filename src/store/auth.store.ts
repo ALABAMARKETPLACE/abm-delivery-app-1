@@ -182,8 +182,12 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
             error: null,
           });
-        } catch (error) {
-          console.error("Logout error:", error);
+        } catch (error: any) {
+          // Don't log 401 errors (expected when tokens already expired)
+          const is401Error = error?.statusCode === 401 || error?.status === 401;
+          if (!is401Error) {
+            console.error("Logout error:", error);
+          }
           // Still clear local state even if API call fails
           set({
             user: null,

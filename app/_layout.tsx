@@ -344,9 +344,24 @@ import { useNotificationStore } from "@/store/notifications.store";
 import { NotificationService } from "@/src/services/notifications.service";
 import { useOfflineMode } from "@/hooks/useOfflineMode";
 import { OfflineBanner } from "@/components/common/OfflineBanner";
+import GoogleAuthService from "@/src/services/google-auth.service";
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
+
+// Configure Google Sign-In
+// Get your Web Client ID from Google Cloud Console
+// https://console.cloud.google.com/apis/credentials
+const GOOGLE_WEB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+  "YOUR_GOOGLE_WEB_CLIENT_ID_HERE";
+
+// Initialize Google Sign-In
+GoogleAuthService.configure({
+  webClientId: GOOGLE_WEB_CLIENT_ID,
+  offlineAccess: true,
+  forceCodeForRefreshToken: true,
+});
 
 // Conditionally import Notifications only if not in Expo Go
 let Notifications: any = null;

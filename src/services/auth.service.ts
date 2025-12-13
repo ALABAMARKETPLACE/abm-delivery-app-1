@@ -13,6 +13,13 @@ export interface RegisterRequest {
   phone?: string;
 }
 
+export interface GoogleLoginRequest {
+  idToken: string;
+  email: string;
+  name: string;
+  photo?: string;
+}
+
 export interface CompanyRegisterRequest {
   email: string;
   password: string;
@@ -61,6 +68,12 @@ export class AuthService {
     credentials: LoginRequest
   ): Promise<ApiResponse<AuthResponse>> {
     return apiClient.post<AuthResponse>("/auth/login", credentials);
+  }
+
+  static async loginWithGoogle(
+    data: GoogleLoginRequest
+  ): Promise<ApiResponse<AuthResponse>> {
+    return apiClient.post<AuthResponse>("/auth/google", data);
   }
 
   static async register(

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -8,27 +8,68 @@ import {
   RefreshControl,
   ActivityIndicator,
   Animated,
-  StatusBar,
+  useColorScheme,
+  Dimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Colors, FontSizes, Spacing, BorderRadius } from "@/constants/theme";
+import { Colors, Shadows } from "@/constants/theme";
 import {
   DriversService,
   DriverInvitation,
 } from "@/src/services/drivers.service";
 import { showToast } from "@/utils/toast";
 import { useAuth } from "@/hooks/useAuth";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { Footer } from "@/components/common/Footer";
+
+const { width } = Dimensions.get("window");
 
 export default function DriverInvitations() {
   const router = useRouter();
   const { user } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   const [invitations, setInvitations] = useState<DriverInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [scaleAnim] = useState(new Animated.Value(0));
+
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  const theme = {
+    bg: isDark ? "#0f172a" : "#FFFFFF",
+    cardBg: isDark ? "#1e293b" : "#FFFFFF",
+    text: isDark ? "#f1f5f9" : "#1e293b",
+    textSecondary: isDark ? "#94a3b8" : "#64748b",
+    border: isDark ? "#334155" : "#e2e8f0",
+    primary: "#FF8C42",
+    success: "#10b981",
+    error: "#ef4444",
+    warning: "#f59e0b",
+  };
+
+  useEffect(() => {
+    fetchInvitations();
+
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        friction: 8,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fetchInvitations = async () => {
     try {
@@ -38,14 +79,17 @@ export default function DriverInvitations() {
         email: user?.email,
         role: user?.role,
       });
+
+      // Check if user is a driver
+      if (user?.role !== "driver") {
+        console.log("⚠️ User is not a driver, skipping invitations fetch");
+        setInvitations([]);
+        return;
+      }
+
       const response = await DriversService.getReceivedInvitations({
         page: 1,
         limit: 100,
-      });
-
-      console.log("📨 Invitations response:", {
-        success: response.success,
-        hasData: !!response.data,
       });
 
       if (response.success && response.data) {
@@ -53,35 +97,22 @@ export default function DriverInvitations() {
           ? response.data
           : response.data.items || [];
 
-        console.log(
-          "📨 Raw invitations:",
-          JSON.stringify(invitationsList.slice(0, 2), null, 2)
-        );
-
-        // Transform invitations to match interface - extract company name from company object
         const transformedInvitations = invitationsList.map((inv: any) => ({
           ...inv,
           companyName:
             inv.company?.name || inv.companyName || "Unknown Company",
         }));
 
-        console.log("📨 Total invitations:", transformedInvitations.length);
         setInvitations(transformedInvitations);
       }
     } catch (error: any) {
       console.error("❌ Failed to fetch invitations:", error);
-      console.error("❌ Error details:", error.message || error);
 
-      // Test backend connectivity when network error occurs
-      if (error.message === "Network Error") {
-        console.log("🔍 Network error detected, testing backend connection...");
-        try {
-          const { apiClient } = await import("@/services/api-client");
-          const connTest = await apiClient.testConnection();
-          console.log("🔍 Connection test result:", connTest);
-        } catch (testError) {
-          console.error("🔍 Connection test failed:", testError);
-        }
+      if (error.response?.status === 403 || error.status === 403) {
+        console.log("⚠️ 403 Forbidden - User may not have driver role");
+        showToast.error("This feature is only available for drivers");
+        setInvitations([]);
+        return;
       }
 
       showToast.error(error.message || "Failed to fetch invitations");
@@ -89,19 +120,6 @@ export default function DriverInvitations() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchInvitations();
-
-    // Entrance animation
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      tension: 50,
-      friction: 7,
-      useNativeDriver: true,
-    }).start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scaleAnim]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -116,10 +134,9 @@ export default function DriverInvitations() {
 
       if (response.success) {
         showToast.success(
-          "Invitation accepted! You can now view your deliveries.",
-          "Success"
+          "Invitation accepted! You can now view your deliveries."
         );
-        setTimeout(() => router.replace("/driver-dashboard"), 1500);
+        await fetchInvitations();
       }
     } catch (error: any) {
       showToast.error(error.message || "Failed to accept invitation");
@@ -141,298 +158,292 @@ export default function DriverInvitations() {
     }
   };
 
-  const renderInvitationCard = (invitation: DriverInvitation) => {
+  const getCompanyInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
+  const renderInvitationCard = (
+    invitation: DriverInvitation,
+    index: number
+  ) => {
     const isProcessing = processingId === invitation.id;
     const isPending = invitation.status === "pending";
-
-    // Generate company initials for logo
-    const getCompanyInitials = (name: string) => {
-      return name
-        .split(" ")
-        .map((word) => word[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2);
-    };
-
-    const getGradientColors = (
-      status: string
-    ): [string, string, ...string[]] => {
-      switch (status) {
-        case "accepted":
-          return ["#10b981", "#059669"];
-        case "rejected":
-          return ["#ef4444", "#dc2626"];
-        default:
-          return ["#f59e0b", "#d97706"];
-      }
-    };
 
     return (
       <Animated.View
         key={invitation.id}
-        style={[styles.invitationCard, { transform: [{ scale: scaleAnim }] }]}
+        style={[
+          styles.invitationCard,
+          { backgroundColor: theme.cardBg },
+          {
+            opacity: fadeAnim,
+            transform: [
+              {
+                translateY: fadeAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30 + index * 10, 0],
+                }),
+              },
+            ],
+          },
+        ]}
       >
-        <LinearGradient
-          colors={["#ffffff", "#f9fafb"]}
-          style={styles.cardGradient}
-        >
+        <View style={styles.cardHeader}>
           <View style={styles.companyInfo}>
-            <LinearGradient
-              colors={getGradientColors(invitation.status)}
-              style={styles.companyLogo}
-            >
-              <Text style={styles.companyInitials}>
-                {getCompanyInitials(invitation.companyName || "UK")}
-              </Text>
-            </LinearGradient>
-            <View style={styles.companyDetails}>
-              <Text style={styles.companyName}>
-                {invitation.companyName || "Unknown Company"}
-              </Text>
-              {invitation.message && (
-                <View style={styles.messageContainer}>
-                  <Ionicons
-                    name="chatbox-ellipses"
-                    size={14}
-                    color={Colors.textSecondary}
-                  />
-                  <Text style={styles.companyMessage} numberOfLines={2}>
-                    {invitation.message}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoRow}>
-            <View style={styles.infoItem}>
-              <Ionicons
-                name="calendar"
-                size={16}
-                color={Colors.textSecondary}
-              />
-              <Text style={styles.infoText}>
-                {new Date(invitation.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </Text>
-            </View>
             <View
               style={[
-                styles.statusBadge,
-                invitation.status === "accepted" && styles.statusAccepted,
-                invitation.status === "rejected" && styles.statusRejected,
-                invitation.status === "pending" && styles.statusPending,
+                styles.companyLogo,
+                { backgroundColor: theme.primary + "20" },
               ]}
             >
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>
-                {invitation.status.charAt(0).toUpperCase() +
-                  invitation.status.slice(1)}
+              <Text style={[styles.companyInitials, { color: theme.primary }]}>
+                {getCompanyInitials(invitation.companyName || "UK")}
               </Text>
+            </View>
+            <View style={styles.companyDetails}>
+              <Text style={[styles.companyName, { color: theme.text }]}>
+                {invitation.companyName || "Unknown Company"}
+              </Text>
+              <View style={styles.dateRow}>
+                <Ionicons
+                  name="calendar-outline"
+                  size={14}
+                  color={theme.textSecondary}
+                />
+                <Text style={[styles.dateText, { color: theme.textSecondary }]}>
+                  {new Date(invitation.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </Text>
+              </View>
             </View>
           </View>
 
-          {isPending && (
-            <View style={styles.actions}>
-              <TouchableOpacity
-                style={[styles.button, styles.rejectButton]}
-                onPress={() => handleRejectInvitation(invitation.id)}
-                disabled={isProcessing}
-                activeOpacity={0.8}
-              >
-                {isProcessing ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Ionicons
-                      name="close-circle-outline"
-                      size={20}
-                      color="#fff"
-                    />
-                    <Text style={styles.buttonText}>Decline</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+          <View
+            style={[
+              styles.statusBadge,
+              {
+                backgroundColor:
+                  invitation.status === "accepted"
+                    ? theme.success + "20"
+                    : invitation.status === "rejected"
+                      ? theme.error + "20"
+                      : theme.warning + "20",
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusText,
+                {
+                  color:
+                    invitation.status === "accepted"
+                      ? theme.success
+                      : invitation.status === "rejected"
+                        ? theme.error
+                        : theme.warning,
+                },
+              ]}
+            >
+              {invitation.status.charAt(0).toUpperCase() +
+                invitation.status.slice(1)}
+            </Text>
+          </View>
+        </View>
 
-              <TouchableOpacity
-                style={[styles.button, styles.acceptButton]}
-                onPress={() => handleAcceptInvitation(invitation.id)}
-                disabled={isProcessing}
-                activeOpacity={0.8}
-              >
-                {isProcessing ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Ionicons
-                      name="checkmark-circle-outline"
-                      size={20}
-                      color="#fff"
-                    />
-                    <Text style={styles.buttonText}>Accept</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
+        {invitation.message && (
+          <View
+            style={[
+              styles.messageContainer,
+              { backgroundColor: theme.primary + "10" },
+            ]}
+          >
+            <Ionicons
+              name="chatbox-ellipses-outline"
+              size={16}
+              color={theme.primary}
+            />
+            <Text
+              style={[styles.messageText, { color: theme.text }]}
+              numberOfLines={3}
+            >
+              {invitation.message}
+            </Text>
+          </View>
+        )}
 
-          {invitation.status === "accepted" && (
-            <View style={styles.acceptedBanner}>
-              <MaterialCommunityIcons
-                name="check-decagram"
-                size={20}
-                color={Colors.success}
-              />
-              <Text style={styles.acceptedText}>
-                You&apos;re now part of this company!
-              </Text>
-            </View>
-          )}
+        {isPending && (
+          <View style={styles.actions}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.rejectButton]}
+              onPress={() => handleRejectInvitation(invitation.id)}
+              disabled={isProcessing}
+              activeOpacity={0.8}
+            >
+              {isProcessing ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Ionicons
+                    name="close-circle-outline"
+                    size={20}
+                    color="#fff"
+                  />
+                  <Text style={styles.actionButtonText}>Decline</Text>
+                </>
+              )}
+            </TouchableOpacity>
 
-          {invitation.status === "rejected" && (
-            <View style={styles.rejectedBanner}>
-              <Ionicons name="close-circle" size={20} color={Colors.error} />
-              <Text style={styles.rejectedText}>Invitation declined</Text>
-            </View>
-          )}
-        </LinearGradient>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.acceptButton]}
+              onPress={() => handleAcceptInvitation(invitation.id)}
+              disabled={isProcessing}
+              activeOpacity={0.8}
+            >
+              {isProcessing ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={20}
+                    color="#fff"
+                  />
+                  <Text style={styles.actionButtonText}>Accept</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {invitation.status === "accepted" && (
+          <View
+            style={[
+              styles.statusBanner,
+              { backgroundColor: theme.success + "15" },
+            ]}
+          >
+            <Ionicons name="checkmark-circle" size={20} color={theme.success} />
+            <Text style={[styles.statusBannerText, { color: theme.success }]}>
+              You're now part of this company!
+            </Text>
+          </View>
+        )}
+
+        {invitation.status === "rejected" && (
+          <View
+            style={[
+              styles.statusBanner,
+              { backgroundColor: theme.error + "15" },
+            ]}
+          >
+            <Ionicons name="close-circle" size={20} color={theme.error} />
+            <Text style={[styles.statusBannerText, { color: theme.error }]}>
+              Invitation declined
+            </Text>
+          </View>
+        )}
       </Animated.View>
     );
   };
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <StatusBar barStyle="light-content" />
-        <LinearGradient
-          colors={[Colors.primary, "#1e40af"]}
-          style={styles.header}
-        >
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={styles.backButton}
-          >
-            <Ionicons name="arrow-back" size={24} color="#fff" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Company Invitations</Text>
-          <View style={{ width: 40 }} />
-        </LinearGradient>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.primary} />
-          <Text style={styles.loadingText}>Loading invitations...</Text>
+      <View style={[styles.container, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Invitations" />
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       </View>
     );
   }
 
-  const pendingCount = invitations.filter(
-    (inv) => inv.status === "pending"
-  ).length;
-  const acceptedCount = invitations.filter(
-    (inv) => inv.status === "accepted"
-  ).length;
-  const rejectedCount = invitations.filter(
-    (inv) => inv.status === "rejected"
-  ).length;
+  if (user?.role !== "driver") {
+    return (
+      <View style={[styles.container, { backgroundColor: theme.bg }]}>
+        <ScreenHeader title="Invitations" />
+        <View style={styles.emptyContainer}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={80}
+            color={theme.textSecondary}
+          />
+          <Text style={[styles.emptyTitle, { color: theme.text }]}>
+            Access Restricted
+          </Text>
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+            This feature is only available for driver accounts
+          </Text>
+          <TouchableOpacity
+            style={[styles.backButton, { backgroundColor: theme.primary }]}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-back" size={20} color="#fff" />
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
       <LinearGradient
-        colors={[Colors.primary, "#1e40af"]}
-        style={styles.header}
-      >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Invitations</Text>
-          <Text style={styles.headerSubtitle}>
-            {invitations.length}{" "}
-            {invitations.length === 1 ? "invitation" : "invitations"}
-          </Text>
-        </View>
-        <TouchableOpacity onPress={handleRefresh} style={styles.refreshButton}>
-          <Ionicons name="refresh" size={24} color="#fff" />
-        </TouchableOpacity>
-      </LinearGradient>
+        colors={
+          isDark
+            ? ["#1a1a2e", "#16213e", "#0f172a"]
+            : ["#FFFFFF", "#FFF5F0", "#FFE8DC", "#FFDAC8"]
+        }
+        style={StyleSheet.absoluteFill}
+      />
 
-      {invitations.length > 0 && (
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <View style={[styles.statIcon, { backgroundColor: "#fef3c7" }]}>
-              <Ionicons name="time" size={20} color="#f59e0b" />
-            </View>
-            <Text style={styles.statValue}>{pendingCount}</Text>
-            <Text style={styles.statLabel}>Pending</Text>
-          </View>
-          <View style={styles.statItem}>
-            <View style={[styles.statIcon, { backgroundColor: "#d1fae5" }]}>
-              <Ionicons name="checkmark-circle" size={20} color="#10b981" />
-            </View>
-            <Text style={styles.statValue}>{acceptedCount}</Text>
-            <Text style={styles.statLabel}>Accepted</Text>
-          </View>
-          <View style={styles.statItem}>
-            <View style={[styles.statIcon, { backgroundColor: "#fee2e2" }]}>
-              <Ionicons name="close-circle" size={20} color="#ef4444" />
-            </View>
-            <Text style={styles.statValue}>{rejectedCount}</Text>
-            <Text style={styles.statLabel}>Declined</Text>
-          </View>
-        </View>
-      )}
+      <ScreenHeader title="Company Invitations" />
 
       <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.contentContainer}
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={Colors.primary}
+            tintColor={theme.primary}
           />
         }
+        showsVerticalScrollIndicator={false}
       >
         {invitations.length === 0 ? (
-          <View style={styles.emptyState}>
-            <LinearGradient
-              colors={["#f3f4f6", "#e5e7eb"]}
-              style={styles.emptyIconContainer}
-            >
-              <Ionicons
-                name="mail-open"
-                size={64}
-                color={Colors.textSecondary}
-              />
-            </LinearGradient>
-            <Text style={styles.emptyTitle}>No Invitations Yet</Text>
-            <Text style={styles.emptyText}>
-              Companies will send you invitations to join their delivery team.
-              Check back soon!
+          <View style={styles.emptyContainer}>
+            <MaterialCommunityIcons
+              name="email-open-outline"
+              size={80}
+              color={theme.textSecondary}
+            />
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>
+              No Invitations
             </Text>
-            <TouchableOpacity
-              style={styles.emptyButton}
-              onPress={handleRefresh}
-            >
-              <Ionicons name="refresh" size={20} color={Colors.primary} />
-              <Text style={styles.emptyButtonText}>Refresh</Text>
-            </TouchableOpacity>
+            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              You don't have any company invitations at the moment
+            </Text>
           </View>
         ) : (
           <View style={styles.invitationsList}>
-            {invitations.map((invitation) => renderInvitationCard(invitation))}
+            {invitations.map((invitation, index) =>
+              renderInvitationCard(invitation, index)
+            )}
           </View>
         )}
+
+        {/* Footer with full width */}
+        <View style={styles.footerContainer}>
+          <Footer />
+        </View>
       </ScrollView>
     </View>
   );
@@ -441,223 +452,108 @@ export default function DriverInvitations() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8fafc",
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: Spacing.lg,
-    paddingTop: 50,
-    paddingBottom: Spacing.lg,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 4,
-  },
-  backButton: {
-    padding: Spacing.xs,
-    borderRadius: BorderRadius.full,
-    backgroundColor: "rgba(255,255,255,0.2)",
-  },
-  refreshButton: {
-    padding: Spacing.xs,
-    borderRadius: BorderRadius.full,
-    backgroundColor: "rgba(255,255,255,0.2)",
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: "center",
-  },
-  headerTitle: {
-    fontSize: FontSizes.heading,
-    fontWeight: "700",
-    color: "#fff",
-  },
-  headerSubtitle: {
-    fontSize: FontSizes.small,
-    color: "rgba(255,255,255,0.85)",
-    marginTop: 2,
-  },
-  loadingContainer: {
+  centerContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#f8fafc",
   },
-  loadingText: {
-    marginTop: Spacing.md,
-    fontSize: FontSizes.body,
-    color: Colors.textSecondary,
-  },
-  statsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.lg,
-    backgroundColor: "#fff",
-    marginHorizontal: Spacing.md,
-    marginTop: -20,
-    borderRadius: BorderRadius.lg,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  statItem: {
-    alignItems: "center",
+  scrollView: {
     flex: 1,
   },
-  statIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.full,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: Spacing.sm,
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: Colors.text,
-    marginBottom: 2,
-  },
-  statLabel: {
-    fontSize: FontSizes.tiny,
-    color: Colors.textSecondary,
-    fontWeight: "500",
-  },
-  content: {
-    flex: 1,
-  },
-  contentContainer: {
-    paddingBottom: Spacing.xl,
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 32,
   },
   invitationsList: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.lg,
+    gap: 16,
   },
   invitationCard: {
-    marginBottom: Spacing.lg,
-    borderRadius: BorderRadius.lg,
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 5,
-    overflow: "hidden",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  cardGradient: {
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.lg,
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 16,
   },
   companyInfo: {
     flexDirection: "row",
     alignItems: "center",
+    flex: 1,
+    gap: 12,
   },
   companyLogo: {
-    width: 60,
-    height: 60,
-    borderRadius: BorderRadius.lg,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: Spacing.md,
   },
   companyInitials: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#fff",
+    fontSize: 20,
+    fontWeight: "800",
   },
   companyDetails: {
     flex: 1,
+    gap: 4,
   },
   companyName: {
-    fontSize: FontSizes.subheading,
+    fontSize: 18,
     fontWeight: "700",
-    color: Colors.text,
-    marginBottom: 4,
   },
-  messageContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 4,
-    gap: 6,
-  },
-  companyMessage: {
-    fontSize: FontSizes.small,
-    color: Colors.textSecondary,
-    fontStyle: "italic",
-    flex: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#e5e7eb",
-    marginVertical: Spacing.md,
-  },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.md,
-  },
-  infoItem: {
+  dateRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  infoText: {
-    fontSize: FontSizes.small,
-    color: Colors.textSecondary,
+  dateText: {
+    fontSize: 13,
     fontWeight: "500",
   },
   statusBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: BorderRadius.full,
-    gap: 6,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "currentColor",
-  },
-  statusPending: {
-    backgroundColor: "#fef3c7",
-  },
-  statusAccepted: {
-    backgroundColor: "#d1fae5",
-  },
-  statusRejected: {
-    backgroundColor: "#fee2e2",
+    borderRadius: 12,
   },
   statusText: {
-    fontSize: FontSizes.tiny,
-    fontWeight: "600",
-    color: Colors.text,
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  messageContainer: {
+    flexDirection: "row",
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  messageText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
   },
   actions: {
     flexDirection: "row",
-    gap: Spacing.md,
-    marginTop: Spacing.sm,
+    gap: 12,
+    marginTop: 16,
   },
-  button: {
+  actionButton: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.md,
-    gap: Spacing.xs,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
+    paddingVertical: 14,
+    borderRadius: 12,
+    gap: 8,
+    ...Shadows.medium,
   },
   acceptButton: {
     backgroundColor: "#10b981",
@@ -665,81 +561,57 @@ const styles = StyleSheet.create({
   rejectButton: {
     backgroundColor: "#ef4444",
   },
-  buttonText: {
+  actionButtonText: {
     color: "#fff",
-    fontSize: FontSizes.body,
+    fontSize: 15,
     fontWeight: "700",
   },
-  acceptedBanner: {
+  statusBanner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: Spacing.sm,
-    paddingVertical: Spacing.md,
-    backgroundColor: "#d1fae5",
-    borderRadius: BorderRadius.md,
-    marginTop: Spacing.sm,
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 12,
   },
-  acceptedText: {
-    fontSize: FontSizes.body,
-    color: "#059669",
+  statusBannerText: {
+    fontSize: 14,
     fontWeight: "600",
   },
-  rejectedBanner: {
-    flexDirection: "row",
+  emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
-    gap: Spacing.sm,
-    paddingVertical: Spacing.md,
-    backgroundColor: "#fee2e2",
-    borderRadius: BorderRadius.md,
-    marginTop: Spacing.sm,
-  },
-  rejectedText: {
-    fontSize: FontSizes.body,
-    color: "#dc2626",
-    fontWeight: "600",
-  },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: Spacing.xl * 2,
-    marginTop: 60,
-  },
-  emptyIconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: BorderRadius.full,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: Spacing.lg,
+    paddingVertical: 80,
+    paddingHorizontal: 32,
+    gap: 16,
   },
   emptyTitle: {
-    fontSize: FontSizes.heading,
+    fontSize: 24,
     fontWeight: "700",
-    color: Colors.text,
-    marginBottom: Spacing.sm,
   },
   emptyText: {
-    fontSize: FontSizes.body,
-    color: Colors.textSecondary,
+    fontSize: 16,
     textAlign: "center",
     lineHeight: 24,
-    maxWidth: 300,
-    marginBottom: Spacing.lg,
   },
-  emptyButton: {
+  backButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
-    backgroundColor: Colors.primaryLight,
-    borderRadius: BorderRadius.full,
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 16,
   },
-  emptyButtonText: {
-    fontSize: FontSizes.body,
-    color: Colors.primary,
+  backButtonText: {
+    color: "#fff",
+    fontSize: 16,
     fontWeight: "600",
+  },
+  footerContainer: {
+    marginTop: 32,
+    marginHorizontal: -16, // Expand to full width
+    width: width,
   },
 });

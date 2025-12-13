@@ -8,6 +8,7 @@ import {
   TextInput,
   ActivityIndicator,
   useColorScheme,
+  Dimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { showToast } from "@/utils/toast";
@@ -15,8 +16,11 @@ import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Footer } from "@/components/common/Footer";
 import { DriversService, Driver } from "@/src/services/drivers.service";
 import { useAuth } from "@/hooks/useAuth";
+
+const { width } = Dimensions.get("window");
 
 export default function DriversViewScreen() {
   useAuth();
@@ -360,6 +364,11 @@ export default function DriversViewScreen() {
             )}
           </View>
         }
+        ListFooterComponent={
+          <View style={styles.footerContainer}>
+            <Footer />
+          </View>
+        }
       />
     </View>
   );
@@ -603,5 +612,10 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     backgroundColor: "rgba(216, 67, 21, 0.05)",
     opacity: 0.4,
+  },
+  footerContainer: {
+    marginTop: 32,
+    marginHorizontal: -12,
+    width: width,
   },
 });

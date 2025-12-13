@@ -29,6 +29,8 @@ import { CompanyBrowseScreen } from "@/screens/driver/CompanyBrowseScreen";
 
 // Mock data hooks
 import { useMockDataInitialization } from "@/hooks/useMockData";
+// Auth store
+import { useAuthStore } from "@/src/store";
 
 type ScreenType =
   | "menu"
@@ -190,7 +192,27 @@ const styles = StyleSheet.create({
 export function PreviewScreen() {
   const colorScheme = useColorScheme();
   const [currentScreen, setCurrentScreen] = useState<ScreenType>("menu");
-  const [role, setRole] = useState<"delivery_company" | "driver" | null>(null);
+
+  // Get logged-in user's role from auth store
+  const { user } = useAuthStore();
+
+  // Backend returns "company" but we need to map it to "delivery_company"
+  const getUserRole = (): "delivery_company" | "driver" | null => {
+    if (!user?.role) return null;
+
+    // Map "company" to "delivery_company" for consistency
+    if (user.role === "delivery_company" || (user.role as any) === "company") {
+      return "delivery_company";
+    }
+
+    if (user.role === "driver") {
+      return "driver";
+    }
+
+    return null;
+  };
+
+  const role = getUserRole();
 
   // Animation refs
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -213,6 +235,13 @@ export function PreviewScreen() {
 
   // Initialize mock data when role is selected
   useMockDataInitialization(role || "delivery_company");
+
+  // Debug: Log user role for troubleshooting
+  useEffect(() => {
+    console.log("PreviewScreen - User:", user);
+    console.log("PreviewScreen - Raw role:", user?.role);
+    console.log("PreviewScreen - Mapped role:", role);
+  }, [user, role]);
 
   // Entrance animations
   useEffect(() => {
@@ -265,103 +294,6 @@ export function PreviewScreen() {
     }
   };
 
-  const RoleSelectScreen = () => (
-    <LinearGradient colors={[...theme.bgGradient]} style={styles.safeArea}>
-      <SafeAreaView style={styles.safeAreaInner}>
-        <LinearGradient
-          colors={[...theme.headerBg]}
-          style={styles.header}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-        >
-          <Animated.View
-            style={{
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            }}
-          >
-            <Text style={styles.headerTitle}>Choose Your Role</Text>
-            <Text style={styles.headerSubtitle}>
-              Select a role to preview the app
-            </Text>
-          </Animated.View>
-        </LinearGradient>
-        <ScrollView
-          style={styles.container}
-          contentContainerStyle={styles.menuContainer}
-        >
-          <Animated.View
-            style={{
-              opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
-            }}
-          >
-            <TouchableOpacity
-              style={[
-                styles.roleCard,
-                { backgroundColor: theme.cardBg, marginTop: 20 },
-              ]}
-              onPress={() => {
-                setRole("delivery_company");
-                setCurrentScreen("menu");
-              }}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.roleIconContainer,
-                  { backgroundColor: "rgba(59, 130, 246, 0.1)" },
-                ]}
-              >
-                <Ionicons name="business" size={40} color="#3b82f6" />
-              </View>
-              <View style={styles.roleContent}>
-                <Text style={[styles.roleTitle, { color: theme.text }]}>
-                  Delivery Company
-                </Text>
-                <Text
-                  style={[styles.roleDescription, { color: theme.subtext }]}
-                >
-                  Manage orders and drivers
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={24} color="#FF9500" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.roleCard, { backgroundColor: theme.cardBg }]}
-              onPress={() => {
-                setRole("driver");
-                setCurrentScreen("menu");
-              }}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.roleIconContainer,
-                  { backgroundColor: "rgba(16, 185, 129, 0.1)" },
-                ]}
-              >
-                <Ionicons name="person-circle" size={40} color="#10b981" />
-              </View>
-              <View style={styles.roleContent}>
-                <Text style={[styles.roleTitle, { color: theme.text }]}>
-                  Delivery Driver
-                </Text>
-                <Text
-                  style={[styles.roleDescription, { color: theme.subtext }]}
-                >
-                  View and complete deliveries
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={24} color="#10b981" />
-            </TouchableOpacity>
-          </Animated.View>
-        </ScrollView>
-      </SafeAreaView>
-    </LinearGradient>
-  );
-
   const MenuScreen = () => (
     <LinearGradient colors={[...theme.bgGradient]} style={styles.safeArea}>
       <SafeAreaView style={styles.safeAreaInner}>
@@ -385,13 +317,6 @@ export function PreviewScreen() {
                 screens
               </Text>
             </Animated.View>
-            <TouchableOpacity
-              style={styles.switchButton}
-              onPress={() => setRole(null)}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="swap-vertical" size={20} color="#ffffff" />
-            </TouchableOpacity>
           </View>
         </LinearGradient>
         <ScrollView
@@ -404,203 +329,261 @@ export function PreviewScreen() {
               transform: [{ scale: scaleAnim }],
             }}
           >
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Company Screens
-            </Text>
+            {role === "delivery_company" && (
+              <>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  Company Screens
+                </Text>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("company-dashboard")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(59, 130, 246, 0.1)" },
-                ]}
-              >
-                <Ionicons name="home" size={24} color="#3b82f6" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Company Dashboard
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("company-dashboard")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(59, 130, 246, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="home" size={24} color="#3b82f6" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Company Dashboard
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("marketplace-orders")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(16, 185, 129, 0.1)" },
-                ]}
-              >
-                <Ionicons name="storefront" size={24} color="#10b981" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Marketplace Orders
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("marketplace-orders")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(16, 185, 129, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="storefront" size={24} color="#10b981" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Marketplace Orders
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("company-drivers")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(245, 158, 11, 0.1)" },
-                ]}
-              >
-                <Ionicons name="people" size={24} color="#f59e0b" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Company Drivers
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("company-drivers")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(245, 158, 11, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="people" size={24} color="#f59e0b" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Company Drivers
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("company-profile")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(239, 68, 68, 0.1)" },
-                ]}
-              >
-                <Ionicons name="person" size={24} color="#ef4444" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Company Profile
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("company-profile")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(239, 68, 68, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="person" size={24} color="#ef4444" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Company Profile
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("company-applications")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(139, 92, 246, 0.1)" },
-                ]}
-              >
-                <Ionicons name="people-circle" size={24} color="#8b5cf6" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Driver Applications
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("company-applications")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(139, 92, 246, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="people-circle" size={24} color="#8b5cf6" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Driver Applications
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
+              </>
+            )}
 
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Driver Screens
-            </Text>
+            {role === "driver" && (
+              <>
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  Driver Screens
+                </Text>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("driver-dashboard")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(59, 130, 246, 0.1)" },
-                ]}
-              >
-                <Ionicons name="home" size={24} color="#3b82f6" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Driver Dashboard
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("driver-dashboard")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(59, 130, 246, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="home" size={24} color="#3b82f6" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Driver Dashboard
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("driver-deliveries")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(16, 185, 129, 0.1)" },
-                ]}
-              >
-                <Ionicons name="car" size={24} color="#10b981" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Driver Deliveries
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("driver-deliveries")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(16, 185, 129, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="car" size={24} color="#10b981" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Driver Deliveries
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("driver-stats")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(245, 158, 11, 0.1)" },
-                ]}
-              >
-                <Ionicons name="bar-chart" size={24} color="#f59e0b" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Driver Stats
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("driver-stats")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(245, 158, 11, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="bar-chart" size={24} color="#f59e0b" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Driver Stats
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("driver-invitations")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(139, 92, 246, 0.1)" },
-                ]}
-              >
-                <Ionicons name="mail" size={24} color="#8b5cf6" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Invitations
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("driver-invitations")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(139, 92, 246, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="mail" size={24} color="#8b5cf6" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Invitations
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.screenButton, { backgroundColor: theme.cardBg }]}
-              onPress={() => setCurrentScreen("driver-companies")}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.iconContainer,
-                  { backgroundColor: "rgba(255, 140, 66, 0.1)" },
-                ]}
-              >
-                <Ionicons name="business" size={24} color="#FF8C42" />
-              </View>
-              <Text style={[styles.screenButtonText, { color: theme.text }]}>
-                Browse Companies
-              </Text>
-              <Ionicons name="chevron-forward" size={20} color="#FF9500" />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.screenButton,
+                    { backgroundColor: theme.cardBg },
+                  ]}
+                  onPress={() => setCurrentScreen("driver-companies")}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: "rgba(255, 140, 66, 0.1)" },
+                    ]}
+                  >
+                    <Ionicons name="business" size={24} color="#FF8C42" />
+                  </View>
+                  <Text
+                    style={[styles.screenButtonText, { color: theme.text }]}
+                  >
+                    Browse Companies
+                  </Text>
+                  <Ionicons name="chevron-forward" size={20} color="#FF9500" />
+                </TouchableOpacity>
+              </>
+            )}
           </Animated.View>
         </ScrollView>
       </SafeAreaView>
@@ -608,7 +591,56 @@ export function PreviewScreen() {
   );
 
   if (!role) {
-    return <RoleSelectScreen />;
+    return (
+      <LinearGradient colors={[...theme.bgGradient]} style={styles.safeArea}>
+        <SafeAreaView style={styles.safeAreaInner}>
+          <View style={styles.container}>
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                padding: 20,
+              }}
+            >
+              <Ionicons name="alert-circle" size={64} color={theme.subtext} />
+              <Text
+                style={[
+                  styles.headerTitle,
+                  { color: theme.text, textAlign: "center", marginTop: 20 },
+                ]}
+              >
+                Access Restricted
+              </Text>
+              <Text
+                style={[
+                  styles.headerSubtitle,
+                  { color: theme.subtext, textAlign: "center", marginTop: 10 },
+                ]}
+              >
+                This screen is only available for delivery companies and
+                drivers.
+              </Text>
+              {user && (
+                <Text
+                  style={[
+                    styles.headerSubtitle,
+                    {
+                      color: theme.subtext,
+                      textAlign: "center",
+                      marginTop: 10,
+                      fontSize: 12,
+                    },
+                  ]}
+                >
+                  Your current role: {user.role || "unknown"}
+                </Text>
+              )}
+            </View>
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+    );
   }
 
   if (currentScreen === "menu") {

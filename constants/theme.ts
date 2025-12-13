@@ -10,12 +10,10 @@ import { Platform } from "react-native";
 // Primary brand color - Orange (Darker)
 const primaryOrange = "#D84315";
 const primaryOrangeDark = "#BF360C";
-const primaryOrangeLight = "#FF6E40";
 
 // Accent color - Green (Darker)
 const accentGreen = "#1B5E20";
 const accentGreenDark = "#0D4A11";
-const accentGreenLight = "#2E7D32";
 
 export const Colors = {
   // Primary Brand Colors - Orange
@@ -142,28 +140,28 @@ export const BorderRadius = {
   full: 9999,
 };
 
-// Shadows
+// Shadows - Moderate levels
 export const Shadows = {
   small: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
+    shadowOpacity: 0.03,
+    shadowRadius: 1.5,
+    elevation: 1,
   },
   medium: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 2,
   },
   large: {
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
   },
 };
 

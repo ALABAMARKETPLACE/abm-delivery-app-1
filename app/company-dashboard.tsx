@@ -30,11 +30,13 @@ import type { CompanyDashboard as CompanyDashboardStats } from "@/src/services/d
 import NotificationCenter from "../components/notifications/NotificationCenter";
 import { showToast } from "@/utils/toast";
 import DriversModal from "../components/common/DriversModal";
+import { Footer } from "../components/common/Footer";
 import { useRealtimeNotifications } from "@/hooks/useRealtime";
 import { useAuthToken } from "@/hooks/useAuthToken";
 import { reliableOperationsService } from "@/src/services/reliable-operations.service";
 import { networkStatusService } from "@/src/services/network-status.service";
 import { offlineQueueService } from "@/src/services/offline-queue.service";
+import { historyStorageService } from "@/src/services/history-storage.service";
 
 const { width } = Dimensions.get("window");
 
@@ -84,7 +86,10 @@ const AnimatedQuickAction = ({ action, index, fadeAnim, scaleAnim }: any) => {
         ]}
       >
         <LinearGradient
-          colors={[action.color + "20", action.color + "10"]}
+          colors={[
+            action.isDark ? action.color + "40" : action.color + "20",
+            action.isDark ? action.color + "20" : action.color + "10",
+          ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.quickActionGradient}
@@ -277,6 +282,17 @@ export default function CompanyDashboard() {
       if (response.success && response.data !== undefined) {
         const ordersList = Array.isArray(response.data) ? response.data : [];
         setOrders(ordersList);
+
+        // Save orders to history for persistence
+        if (user?.id) {
+          for (const order of ordersList) {
+            await historyStorageService.saveOrderToHistory(
+              order,
+              "company",
+              user.id
+            );
+          }
+        }
       }
     } catch (error) {
       console.error("Failed to fetch dashboard stats:", error);
@@ -310,6 +326,7 @@ export default function CompanyDashboard() {
         }),
       ]).start();
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fadeAnim, slideAnim]);
 
   const fetchMarketplaceOrders = async () => {
@@ -354,6 +371,16 @@ export default function CompanyDashboard() {
       if (result.success) {
         const orderSource = isExternal ? "external marketplace" : "marketplace";
         showToast.success(`Order from ${orderSource} accepted successfully!`);
+
+        // Save accepted order to history
+        if (order && user?.id) {
+          await historyStorageService.saveOrderToHistory(
+            order,
+            "company",
+            user.id
+          );
+        }
+
         await Promise.all([fetchOrders(), fetchMarketplaceOrders()]);
         setActiveTab("assigned");
       } else {
@@ -655,24 +682,28 @@ export default function CompanyDashboard() {
       icon: "account-group",
       label: "Drivers",
       color: "#FF8C42",
+      isDark,
       onPress: () => setShowDriversModal(true),
     },
     {
       icon: "package-variant",
       label: "Pickup",
       color: "#10b981",
+      isDark,
       onPress: () => router.push("/pickup"),
     },
     {
       icon: "map-marker-path",
       label: "Track",
       color: "#E91E63",
+      isDark,
       onPress: () => router.push("/company-tracking"),
     },
     {
       icon: "chart-line",
       label: "Reports",
       color: "#4CAF50",
+      isDark,
       onPress: () => {},
     },
   ];
@@ -1188,22 +1219,55 @@ export default function CompanyDashboard() {
                             </Text>
                           </View>
                         </View>
-                        {!order.assignedDriver && !selectionMode && (
+                        {!selectionMode && (
                           <TouchableOpacity
-                            style={styles.assignButton}
+                            style={[
+                              styles.assignButton,
+                              (order.assignedDriver || (order as any).driver) &&
+                                styles.assignButtonDisabled,
+                            ]}
                             onPress={() => {
-                              setSelectedOrderForAssignment(order);
-                              setShowAssignDriverModal(true);
+                              if (
+                                !order.assignedDriver &&
+                                !(order as any).driver
+                              ) {
+                                setSelectedOrderForAssignment(order);
+                                setShowAssignDriverModal(true);
+                              }
                             }}
+                            disabled={
+                              !!(order.assignedDriver || (order as any).driver)
+                            }
+                            activeOpacity={
+                              order.assignedDriver || (order as any).driver
+                                ? 1
+                                : 0.8
+                            }
                           >
                             <LinearGradient
-                              colors={["#D84315", "#FF6E40"]}
+                              colors={
+                                order.assignedDriver || (order as any).driver
+                                  ? ["#9CA3AF", "#6B7280"]
+                                  : ["#D84315", "#FF6E40"]
+                              }
                               start={{ x: 0, y: 0 }}
                               end={{ x: 1, y: 1 }}
                               style={styles.assignButtonGradient}
                             >
+                              <Ionicons
+                                name={
+                                  order.assignedDriver || (order as any).driver
+                                    ? "checkmark-circle"
+                                    : "person-add"
+                                }
+                                size={18}
+                                color="#ffffff"
+                                style={{ marginRight: 8 }}
+                              />
                               <Text style={styles.assignButtonText}>
-                                Assign Driver
+                                {order.assignedDriver || (order as any).driver
+                                  ? "Driver Assigned"
+                                  : "Assign Driver"}
                               </Text>
                             </LinearGradient>
                           </TouchableOpacity>
@@ -1328,6 +1392,9 @@ export default function CompanyDashboard() {
             </View>
           )}
         </View>
+
+        {/* Footer */}
+        <Footer />
       </Animated.ScrollView>
 
       {/* FAB - Bulk Assign or Marketplace */}
@@ -1837,12 +1904,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",
+    flexDirection: "row",
   },
   assignButtonText: {
     fontSize: 15,
     fontWeight: "700",
     color: "#ffffff",
     letterSpacing: 0.3,
+  },
+  assignButtonDisabled: {
+    opacity: 0.6,
+    ...Platform.select({
+      ios: { shadowOpacity: 0.2 },
+      android: { elevation: 2 },
+    }),
   },
   acceptButton: {
     borderRadius: 12,

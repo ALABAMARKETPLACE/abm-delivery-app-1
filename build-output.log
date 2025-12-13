@@ -1,0 +1,1084 @@
+Resolved "preview" environment for the build. Learn more: https://docs.expo.dev/eas/environment-variables/#setting-the-environment-for-your-builds
+Environment variables with visibility "Plain text" and "Sensitive" loaded from the "preview" environment on EAS: EXPO_PUBLIC_API_TIMEOUT, EXPO_PUBLIC_API_URL, EXPO_PUBLIC_APP_NAME, EXPO_PUBLIC_ENABLE_DEBUG_MODE, EXPO_PUBLIC_ENABLE_MOCK_DATA, EXPO_PUBLIC_EXTERNAL_SERVER_URL, EXPO_PUBLIC_EXTERNAL_SOCKET_URL, EXPO_PUBLIC_SOCKET_URL.
+Environment variables loaded from the "preview" build profile "env" configuration: EXPO_PUBLIC_APP_ENV.
+
+android.versionCode field in app config is ignored when version source is set to remote, but this value will still be in the manifest available via expo-constants. It's recommended to remove this value from app config.
+✔ Using remote Android credentials (Expo server)
+✔ Using Keystore from configuration: Build Credentials Gl1_RyzsqS (default)
+⠋ Compressing project files✔ Compressed project files 1s (2.3 MB)
+⠋ Computing project fingerprint⠙ Computing project fingerprint⠹ Computing project fingerprint⠸ Computing project fingerprint⠼ Computing project fingerprint⠴ Computing project fingerprint⠦ Computing project fingerprint⠧ Computing project fingerprint⠇ Computing project fingerprint⠏ Computing project fingerprint⠋ Computing project fingerprint⠙ Computing project fingerprint⠹ Computing project fingerprint⠸ Computing project fingerprint⠼ Computing project fingerprint⠴ Computing project fingerprint⠦ Computing project fingerprint⠧ Computing project fingerprint⠇ Computing project fingerprint⠏ Computing project fingerprint⠋ Computing project fingerprint⠙ Computing project fingerprint⠹ Computing project fingerprint✔ Computed project fingerprint
+Node.js version in your eas.json does not match the Node.js currently installed in your system
+ANDROID_NDK_HOME environment variable was not specified, continuing build without NDK
+[SETUP_WORKINGDIR] Preparing workingdir /var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519
+[START_BUILD] Starting build
+  "job": {
+    "type": "managed",
+    "platform": "android",
+    "projectRootDirectory": ".",
+    "projectArchive": {
+      "type": "PATH",
+      "path": "/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-cli-nodejs/3fa9024b-c0d3-463a-b41b-8d8a99560856.tar.gz"
+    },
+    "builderEnvironment": {
+      "node": "22.11.0",
+      "pnpm": "9.15.0",
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production"
+      }
+    },
+    "cache": {
+      "disabled": false,
+      "paths": [
+        "node_modules"
+      ],
+      "key": "preview-cache",
+      "clear": false
+    },
+    "updates": {},
+    "buildType": "apk",
+    "username": "promisesylva",
+    "version": {
+      "versionCode": "1"
+    },
+    "experimental": {
+      "prebuildCommand": "npx expo prebuild --clean"
+    },
+    "mode": "build",
+    "triggeredBy": "EAS_CLI",
+    "appId": "3f993482-7ead-4cc3-94de-cc6e30374dc5",
+    "initiatingUserId": "d3f572e8-3b1d-4ddf-827d-862d9c9c5aba"
+  }
+Local build, skipping project archive refresh
+[PREPARE_PROJECT] .npmrc found at .npmrc
+[READ_PACKAGE_JSON] Using package.json:
+[READ_PACKAGE_JSON] {
+  "name": "abm-delivery-app",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "start": "expo start",
+    "start:dev": "expo start",
+    "reset-project": "node ./scripts/reset-project.js",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "lint": "expo lint"
+  },
+  "dependencies": {
+    "@expo-google-fonts/manrope": "^0.4.2",
+    "@expo-google-fonts/nunito": "^0.4.2",
+    "@expo/vector-icons": "^15.0.3",
+    "@hookform/resolvers": "^5.2.2",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native-google-signin/google-signin": "^16.0.0",
+    "@react-native-picker/picker": "2.11.1",
+    "@react-navigation/bottom-tabs": "^7.4.0",
+    "@react-navigation/drawer": "^7.5.0",
+    "@react-navigation/elements": "^2.6.3",
+    "@react-navigation/native": "^7.1.8",
+    "axios": "^1.13.2",
+    "expo": "~54.0.27",
+    "expo-constants": "~18.0.11",
+    "expo-device": "~8.0.10",
+    "expo-font": "~14.0.10",
+    "expo-haptics": "~15.0.8",
+    "expo-image": "~3.0.11",
+    "expo-image-picker": "^17.0.9",
+    "expo-linear-gradient": "~15.0.8",
+    "expo-linking": "~8.0.10",
+    "expo-location": "^19.0.8",
+    "expo-notifications": "~0.32.14",
+    "expo-router": "~6.0.17",
+    "expo-splash-screen": "~31.0.12",
+    "expo-status-bar": "~3.0.9",
+    "expo-symbols": "~1.0.8",
+    "expo-system-ui": "~6.0.9",
+    "expo-web-browser": "~15.0.10",
+    "prettier": "^3.7.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-hook-form": "^7.68.0",
+    "react-native": "0.81.5",
+    "react-native-fbsdk-next": "^13.4.1",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-maps": "1.20.1",
+    "react-native-reanimated": "~4.1.6",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-svg": "^15.15.1",
+    "react-native-toast-message": "^2.3.3",
+    "react-native-web": "~0.21.0",
+    "react-native-worklets": "0.5.1",
+    "socket.io-client": "^4.8.1",
+    "zod": "^4.1.13",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "@types/react-native": "^0.73.0",
+    "@typescript-eslint/eslint-plugin": "^8.49.0",
+    "@typescript-eslint/parser": "^8.49.0",
+    "eslint": "^9.25.0",
+    "eslint-config-expo": "~10.0.0",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}
+[INSTALL_DEPENDENCIES] Running "pnpm install --frozen-lockfile" in /var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build directory
+[INSTALL_DEPENDENCIES] Lockfile is up to date, resolution step is skipped
+[INSTALL_DEPENDENCIES] Progress: resolved 1, reused 0, downloaded 0, added 0
+[INSTALL_DEPENDENCIES] Packages: +934
+[INSTALL_DEPENDENCIES] ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 513, downloaded 0, added 0
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 129
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 337
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 545
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 672
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 745
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 836
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 931
+[INSTALL_DEPENDENCIES] Progress: resolved 934, reused 934, downloaded 0, added 934, done
+[INSTALL_DEPENDENCIES] dependencies:
+[INSTALL_DEPENDENCIES] + @expo-google-fonts/manrope 0.4.2
+[INSTALL_DEPENDENCIES] + @expo-google-fonts/nunito 0.4.2
+[INSTALL_DEPENDENCIES] + @expo/vector-icons 15.0.3
+[INSTALL_DEPENDENCIES] + @hookform/resolvers 5.2.2
+[INSTALL_DEPENDENCIES] + @react-native-async-storage/async-storage 2.2.0
+[INSTALL_DEPENDENCIES] + @react-native-google-signin/google-signin 16.0.0
+[INSTALL_DEPENDENCIES] + @react-native-picker/picker 2.11.1
+[INSTALL_DEPENDENCIES] + @react-navigation/bottom-tabs 7.8.12
+[INSTALL_DEPENDENCIES] + @react-navigation/drawer 7.7.9
+[INSTALL_DEPENDENCIES] + @react-navigation/elements 2.9.2
+[INSTALL_DEPENDENCIES] + @react-navigation/native 7.1.25
+[INSTALL_DEPENDENCIES] + axios 1.13.2
+[INSTALL_DEPENDENCIES] + expo 54.0.28
+[INSTALL_DEPENDENCIES] + expo-constants 18.0.11
+[INSTALL_DEPENDENCIES] + expo-device 8.0.10
+[INSTALL_DEPENDENCIES] + expo-font 14.0.10
+[INSTALL_DEPENDENCIES] + expo-haptics 15.0.8
+[INSTALL_DEPENDENCIES] + expo-image 3.0.11
+[INSTALL_DEPENDENCIES] + expo-image-picker 17.0.10
+[INSTALL_DEPENDENCIES] + expo-linear-gradient 15.0.8
+[INSTALL_DEPENDENCIES] + expo-linking 8.0.10
+[INSTALL_DEPENDENCIES] + expo-location 19.0.8
+[INSTALL_DEPENDENCIES] + expo-notifications 0.32.14
+[INSTALL_DEPENDENCIES] + expo-router 6.0.18
+[INSTALL_DEPENDENCIES] + expo-splash-screen 31.0.12
+[INSTALL_DEPENDENCIES] + expo-status-bar 3.0.9
+[INSTALL_DEPENDENCIES] + expo-symbols 1.0.8
+[INSTALL_DEPENDENCIES] + expo-system-ui 6.0.9
+[INSTALL_DEPENDENCIES] + expo-web-browser 15.0.10
+[INSTALL_DEPENDENCIES] + prettier 3.7.4
+[INSTALL_DEPENDENCIES] + react 19.1.0
+[INSTALL_DEPENDENCIES] + react-dom 19.1.0
+[INSTALL_DEPENDENCIES] + react-hook-form 7.68.0
+[INSTALL_DEPENDENCIES] + react-native 0.81.5
+[INSTALL_DEPENDENCIES] + react-native-fbsdk-next 13.4.1
+[INSTALL_DEPENDENCIES] + react-native-gesture-handler 2.28.0
+[INSTALL_DEPENDENCIES] + react-native-maps 1.20.1
+[INSTALL_DEPENDENCIES] + react-native-reanimated 4.1.6
+[INSTALL_DEPENDENCIES] + react-native-safe-area-context 5.6.2
+[INSTALL_DEPENDENCIES] + react-native-screens 4.16.0
+[INSTALL_DEPENDENCIES] + react-native-svg 15.15.1
+[INSTALL_DEPENDENCIES] + react-native-toast-message 2.3.3
+[INSTALL_DEPENDENCIES] + react-native-web 0.21.2
+[INSTALL_DEPENDENCIES] + react-native-worklets 0.5.1
+[INSTALL_DEPENDENCIES] + socket.io-client 4.8.1
+[INSTALL_DEPENDENCIES] + zod 4.1.13
+[INSTALL_DEPENDENCIES] + zustand 5.0.9
+[INSTALL_DEPENDENCIES] 
+[INSTALL_DEPENDENCIES] devDependencies:
+[INSTALL_DEPENDENCIES] + @types/react 19.1.17
+[INSTALL_DEPENDENCIES] + @types/react-native 0.73.0
+[INSTALL_DEPENDENCIES] + @typescript-eslint/eslint-plugin 8.49.0
+[INSTALL_DEPENDENCIES] + @typescript-eslint/parser 8.49.0
+[INSTALL_DEPENDENCIES] + eslint 9.39.1
+[INSTALL_DEPENDENCIES] + eslint-config-expo 10.0.0
+[INSTALL_DEPENDENCIES] + typescript 5.9.3
+[INSTALL_DEPENDENCIES] Done in 10.8s
+The NODE_ENV environment variable is required but was not specified. Ensure the project is bundled with Expo CLI or NODE_ENV is set.
+Proceeding without mode-specific .env
+env: load .env
+env: export EXPO_PUBLIC_PROJECT_ID
+[READ_APP_CONFIG] Using app configuration:
+[READ_APP_CONFIG] {
+  "name": "abm-delivery-app",
+  "slug": "abm-delivery-app",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "icon": "./assets/images/icon.png",
+  "scheme": "abmdeliveryapp",
+  "userInterfaceStyle": "automatic",
+  "newArchEnabled": true,
+  "entryPoint": "expo-router/entry",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.marketplace.deliveryapp"
+  },
+  "android": {
+    "package": "com.marketplace.deliveryapp",
+    "versionCode": 1,
+    "adaptiveIcon": {
+      "backgroundColor": "#E6F4FE",
+      "foregroundImage": "./assets/images/android-icon-foreground.png",
+      "backgroundImage": "./assets/images/android-icon-background.png",
+      "monochromeImage": "./assets/images/android-icon-monochrome.png"
+    },
+    "permissions": [
+      "ACCESS_COARSE_LOCATION",
+      "ACCESS_FINE_LOCATION",
+      "CAMERA",
+      "READ_EXTERNAL_STORAGE",
+      "WRITE_EXTERNAL_STORAGE",
+      "android.permission.ACCESS_COARSE_LOCATION",
+      "android.permission.ACCESS_FINE_LOCATION"
+    ],
+    "edgeToEdgeEnabled": true,
+    "predictiveBackGestureEnabled": false
+  },
+  "web": {
+    "output": "static",
+    "favicon": "./assets/images/favicon.png"
+  },
+  "plugins": [
+    "expo-router",
+    [
+      "expo-splash-screen",
+      {
+        "image": "./assets/images/splash-icon.png",
+        "imageWidth": 200,
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff",
+        "dark": {
+          "backgroundColor": "#000000"
+        }
+      }
+    ],
+    "expo-font",
+    [
+      "expo-location",
+      {
+        "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location for delivery tracking."
+      }
+    ]
+  ],
+  "experiments": {
+    "typedRoutes": true,
+    "reactCompiler": true
+  },
+  "extra": {
+    "router": {},
+    "eas": {
+      "projectId": "3f993482-7ead-4cc3-94de-cc6e30374dc5"
+    }
+  },
+  "owner": "promisesylva",
+  "sdkVersion": "54.0.0",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "androidStatusBar": {
+    "backgroundColor": "#ffffff"
+  }
+}
+[RUN_EXPO_DOCTOR] Running "expo doctor"
+[RUN_EXPO_DOCTOR] env: load .env
+[RUN_EXPO_DOCTOR] env: export EXPO_PUBLIC_PROJECT_ID
+[RUN_EXPO_DOCTOR] Running 17 checks on your project...
+[RUN_EXPO_DOCTOR] 14/17 checks passed. 3 checks failed. Possible issues detected:
+[RUN_EXPO_DOCTOR] Use the --verbose flag to see more details about passed checks.
+[RUN_EXPO_DOCTOR] ✖ Check Expo config (app.json/ app.config.js) schema
+[RUN_EXPO_DOCTOR] Error validating fields in /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/app.json:
+[RUN_EXPO_DOCTOR]  should NOT have additional property 'entryPoint'.
+[RUN_EXPO_DOCTOR] Advice:
+[RUN_EXPO_DOCTOR] Resolve schema errors in your app config. Learn more: https://docs.expo.dev/workflow/configuration/
+[RUN_EXPO_DOCTOR] 
+[RUN_EXPO_DOCTOR] ✖ Check dependencies for packages that should not be installed directly
+[RUN_EXPO_DOCTOR] The package  "@types/react-native" should not be installed directly in your project, as types are included with the "react-native" package.
+[RUN_EXPO_DOCTOR] Advice:
+[RUN_EXPO_DOCTOR] Remove these packages from your package.json.
+[RUN_EXPO_DOCTOR] ✖ Check that packages match versions required by installed Expo SDK
+[RUN_EXPO_DOCTOR] 
+[RUN_EXPO_DOCTOR] ⚠️ Minor version mismatches
+[RUN_EXPO_DOCTOR] package             expected  found    
+[RUN_EXPO_DOCTOR] react-native-svg    15.12.1   15.15.1  
+[RUN_EXPO_DOCTOR] 
+[RUN_EXPO_DOCTOR] 🔧 Patch version mismatches
+[RUN_EXPO_DOCTOR] package             expected  found    
+[RUN_EXPO_DOCTOR] expo                ~54.0.29  54.0.28  
+[RUN_EXPO_DOCTOR] expo-constants      ~18.0.12  18.0.11  
+[RUN_EXPO_DOCTOR] expo-notifications  ~0.32.15  0.32.14  
+[RUN_EXPO_DOCTOR] expo-router         ~6.0.19   6.0.18   
+[RUN_EXPO_DOCTOR] 
+[RUN_EXPO_DOCTOR] Changelogs:
+[RUN_EXPO_DOCTOR] - expo-constants → https://github.com/expo/expo/blob/sdk-54/packages/expo-constants/CHANGELOG.md
+[RUN_EXPO_DOCTOR] - expo-notifications → https://github.com/expo/expo/blob/sdk-54/packages/expo-notifications/CHANGELOG.md
+[RUN_EXPO_DOCTOR] - expo-router → https://github.com/expo/expo/blob/sdk-54/packages/expo-router/CHANGELOG.md
+[RUN_EXPO_DOCTOR] 
+[RUN_EXPO_DOCTOR] 5 packages out of date.
+[RUN_EXPO_DOCTOR] Advice:
+[RUN_EXPO_DOCTOR] Use 'npx expo install --check' to review and upgrade your dependencies.
+[RUN_EXPO_DOCTOR] To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+[RUN_EXPO_DOCTOR] 3 checks failed, indicating possible issues with the project.
+[RUN_EXPO_DOCTOR] Command "expo doctor" failed.
+Error: npx -y expo-doctor exited with non-zero code: 1
+    at ChildProcess.completionListener (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/spawn-async/build/spawnAsync.js:42:23)
+    at Object.onceWrapper (node:events:639:26)
+    at ChildProcess.emit (node:events:524:28)
+    at maybeClose (node:internal/child_process:1104:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5)
+    ...
+    at spawnAsync (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/spawn-async/build/spawnAsync.js:7:23)
+    at spawn (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/turtle-spawn/dist/index.js:16:47)
+    at runExpoDoctor (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:124:52)
+    at async /Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:103:17
+    at async BuildContext.runBuildPhase (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/context.js:123:28)
+    at async setupAsync (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/common/setup.js:101:9)
+    at async buildAsync (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:72:5)
+    at async runBuilderWithHooksAsync (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/common.js:12:13)
+    at async Object.androidBuilder (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/@expo/build-tools/dist/builders/android.js:59:16)
+    at async buildAndroidAsync (/Users/macbook/.npm/_npx/51b74c4db9e60cb6/node_modules/eas-cli-local-build-plugin/dist/android.js:44:12)
+[PREBUILD] env: load .env
+[PREBUILD] env: export EXPO_PUBLIC_PROJECT_ID
+[PREBUILD] ! Git branch has uncommitted file changes
+[PREBUILD] Git status is dirty but the command will continue because the terminal is not interactive.
+[PREBUILD] › It's recommended to commit all changes before proceeding in case you want to revert generated changes.
+[PREBUILD] - Clearing android
+[PREBUILD] ✔ Cleared android code
+[PREBUILD] - Creating native directory (./android)
+[PREBUILD] ✔ Created native directory
+[PREBUILD] - Updating package.json
+[PREBUILD] ✔ Updated package.json | no changes
+[PREBUILD] - Running prebuild
+[PREBUILD] ✔ Finished prebuild
+[PREBUILD] Running "pnpm install --no-frozen-lockfile" in /var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build directory
+[PREBUILD] Lockfile is up to date, resolution step is skipped
+[PREBUILD] Already up to date
+[PREBUILD] 
+[PREBUILD] Done in 1.3s
+[PREPARE_CREDENTIALS] Writing secrets to the project's directory
+[PREPARE_CREDENTIALS] Injecting signing config into build.gradle
+[EAGER_BUNDLE] env: load .env.production .env
+[EAGER_BUNDLE] env: export EXPO_PUBLIC_PROJECT_ID EXPO_PUBLIC_PREVIEW_MODE EXPO_PUBLIC_USE_MOCK_DATA
+[EAGER_BUNDLE] React Compiler enabled
+[EAGER_BUNDLE] Starting Metro Bundler
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓░░░░░░░░░░░░░░ 14.8% ( 5/13)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓░░░░░░░░░░░░░░ 17.1% (119/288)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓░░░░░░░░ 54.3% (442/600)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 67.9% (600/763)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.0% ( 756/1013)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.0% ( 965/1243)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.0% (1167/1483)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.0% (1399/1662)
+[EAGER_BUNDLE] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 82.4% (1659/1830)
+[EAGER_BUNDLE] Android Bundled 32586ms node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js (2041 modules)
+[EAGER_BUNDLE] Writing bundle output to: /var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/aope23v1zxi/index.js
+[EAGER_BUNDLE] Copying 50 asset files
+[EAGER_BUNDLE] Done writing bundle output
+[RUN_GRADLEW] Running 'gradlew :app:assembleRelease' in /var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/android
+[RUN_GRADLEW] > Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:processResources NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:shared:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:classes UP-TO-DATE
+[RUN_GRADLEW] > Task :gradle-plugin:shared:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:classes
+[RUN_GRADLEW] > Task :gradle-plugin:settings-plugin:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:processResources
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:processResources
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:classes
+[RUN_GRADLEW] > Task :expo-gradle-plugin:expo-autolinking-plugin:jar
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:compileKotlin
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:classes
+[RUN_GRADLEW] > Task :gradle-plugin:react-native-gradle-plugin:jar
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:compileKotlin
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/expo-modules-core@3.0.28_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/AndroidLibraryExtension.kt:9:24 'var targetSdk: Int?' is deprecated. Will be removed from library DSL in v9.0. Use testOptions.targetSdk or/and lint.targetSdk instead.
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:classes
+[RUN_GRADLEW] > Task :expo-module-gradle-plugin:jar
+[RUN_GRADLEW] > Configure project :
+[RUN_GRADLEW] [32m[ExpoRootProject][0m Using the following versions:
+[RUN_GRADLEW]   - buildTools:  [32m36.0.0[0m
+[RUN_GRADLEW]   - minSdk:      [32m24[0m
+[RUN_GRADLEW]   - compileSdk:  [32m36[0m
+[RUN_GRADLEW] - targetSdk:   [32m36[0m
+[RUN_GRADLEW]   - ndk:         [32m27.1.12297006[0m
+[RUN_GRADLEW]   - kotlin:      [32m2.1.20[0m
+[RUN_GRADLEW]   - ksp:         [32m2.1.20-2.0.1[0m
+[RUN_GRADLEW] > Configure project :expo
+[RUN_GRADLEW] Using expo modules
+[RUN_GRADLEW] - [32mexpo-constants[0m (18.0.11)
+[RUN_GRADLEW]   - [32mexpo-modules-core[0m (3.0.28)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-application[0m (7.0.8)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-asset[0m (12.0.11)
+[RUN_GRADLEW] - [33m[📦][0m [32mexpo-device[0m (8.0.10)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-file-system[0m (19.0.20)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-font[0m (14.0.10)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-haptics[0m (15.0.8)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-image[0m (3.0.11)
+[RUN_GRADLEW] - [33m[📦][0m [32mexpo-image-loader[0m (6.0.0)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-image-picker[0m (17.0.10)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-keep-awake[0m (15.0.8)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-linear-gradient[0m (15.0.8)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-linking[0m (8.0.10)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-location[0m (19.0.8)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-notifications[0m (0.32.14)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-splash-screen[0m (31.0.12)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-system-ui[0m (6.0.9)
+[RUN_GRADLEW]   - [33m[📦][0m [32mexpo-web-browser[0m (15.0.10)
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:preBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :expo-modules-core:preBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-maps:preBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :app:generateAutolinkingNewArchitectureFiles
+[RUN_GRADLEW] > Task :app:generateAutolinkingPackageList
+[RUN_GRADLEW] > Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+[RUN_GRADLEW] > Task :app:generateCodegenArtifactsFromSchema SKIPPED
+[RUN_GRADLEW] > Task :app:generateReactNativeEntryPoint
+[RUN_GRADLEW] > Task :react-native-reanimated:assertMinimalReactNativeVersionTask
+[RUN_GRADLEW] > Task :react-native-reanimated:assertNewArchitectureEnabledTask SKIPPED
+[RUN_GRADLEW] > Task :react-native-reanimated:assertWorkletsVersionTask
+[RUN_GRADLEW] > Task :expo-constants:createExpoConfig
+[RUN_GRADLEW] env: load .env
+[RUN_GRADLEW] env: export EXPO_PUBLIC_PROJECT_ID
+[RUN_GRADLEW] > Task :expo-constants:preBuild
+[RUN_GRADLEW] The NODE_ENV environment variable is required but was not specified. Ensure the project is bundled with Expo CLI or NODE_ENV is set. Using only .env.local and .env
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-reanimated:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :expo:generatePackagesList
+[RUN_GRADLEW] > Task :expo:preBuild
+[RUN_GRADLEW] > Task :react-native-screens:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:preBuild
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-safe-area-context:preBuild
+[RUN_GRADLEW] > Task :expo:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-gesture-handler:preBuild
+[RUN_GRADLEW] > Task :expo-constants:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:preBuild
+[RUN_GRADLEW] > Task :expo-modules-core:preReleaseBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :expo-constants:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :expo:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :expo-constants:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :expo:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :expo-constants:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :expo:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:preReleaseBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-gesture-handler:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-gesture-handler:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-maps:preReleaseBuild UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-maps:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-safe-area-context:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-maps:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-maps:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :react-native-safe-area-context:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-safe-area-context:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-safe-area-context:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-worklets:assertMinimalReactNativeVersionTask
+[RUN_GRADLEW] > Task :react-native-worklets:assertNewArchitectureEnabledTask SKIPPED
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-picker_picker:preBuild
+[RUN_GRADLEW] > Task :react-native-picker_picker:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-picker_picker:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-picker_picker:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-picker_picker:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-reanimated:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-gesture-handler:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-gesture-handler:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-gesture-handler:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-safe-area-context:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-safe-area-context:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-safe-area-context:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-reanimated:prepareReanimatedHeadersForPrefabs
+[RUN_GRADLEW] > Task :react-native-reanimated:preBuild
+[RUN_GRADLEW] > Task :react-native-reanimated:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-svg:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-worklets:generateCodegenSchemaFromJavaScript
+[RUN_GRADLEW] > Task :react-native-screens:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-screens:preBuild
+[RUN_GRADLEW] > Task :react-native-screens:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-svg:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-worklets:generateCodegenArtifactsFromSchema
+[RUN_GRADLEW] > Task :react-native-svg:preBuild
+[RUN_GRADLEW] > Task :react-native-svg:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-worklets:prepareWorkletsHeadersForPrefabs
+[RUN_GRADLEW] > Task :react-native-worklets:preBuild
+[RUN_GRADLEW] > Task :app:preBuild
+[RUN_GRADLEW] > Task :app:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-worklets:preReleaseBuild
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :expo-modules-core:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :app:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-reanimated:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-reanimated:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-reanimated:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-reanimated:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-reanimated:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-svg:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-svg:mergeReleaseNativeLibs NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-svg:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-reanimated:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-reanimated:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-svg:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-reanimated:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-svg:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-picker_picker:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] Note: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-async-storage+async-storage@2.2.0_react-native@0.81.5_@babel+core@7.28.5_@types_ig6lagr6sa7lblnafinownlff4/node_modules/@react-native-async-storage/async-storage/android/src/javaPackage/java/com/reactnativecommunity/asyncstorage/AsyncStoragePackage.java uses unchecked or unsafe operations.
+[RUN_GRADLEW] Note: Recompile with -Xlint:unchecked for details.
+[RUN_GRADLEW] > Task :react-native-picker_picker:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-svg:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-picker_picker:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] > Task :react-native-picker_picker:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:compileReleaseKotlin
+[RUN_GRADLEW] > Task :react-native-safe-area-context:compileReleaseKotlin
+[RUN_GRADLEW] > Task :react-native-screens:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:compileReleaseKotlin
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/ErrorDto.kt:3:8 'class GoogleSignInStatusCodes : CommonStatusCodes' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/ErrorDto.kt:23:31 Condition is always 'true'.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/ErrorDto.kt:24:16 'class GoogleSignInStatusCodes : CommonStatusCodes' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/ErrorDto.kt:29:33 'class GoogleSignInStatusCodes : CommonStatusCodes' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/ErrorDto.kt:30:38 'class GoogleSignInStatusCodes : CommonStatusCodes' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] > Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :expo:generateReleaseResValues
+[RUN_GRADLEW] > Task :expo:generateReleaseResources
+[RUN_GRADLEW] > Task :expo-constants:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-constants:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :expo-constants:generateReleaseResValues
+[RUN_GRADLEW] > Task :expo:packageReleaseResources
+[RUN_GRADLEW] > Task :expo-constants:generateReleaseResources
+[RUN_GRADLEW] > Task :expo:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :expo:generateReleaseRFile
+[RUN_GRADLEW] > Task :expo-constants:packageReleaseResources
+[RUN_GRADLEW] > Task :expo:javaPreCompileRelease
+[RUN_GRADLEW] > Task :expo-constants:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseResources
+[RUN_GRADLEW] > Task :expo-constants:generateReleaseRFile
+[RUN_GRADLEW] > Task :expo-constants:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseResValues
+[RUN_GRADLEW] > Task :expo-modules-core:buildCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseResources
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-maps:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-maps:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-maps:javaPreCompileRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] Note: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/java/com/reactnativegooglesignin/RNGoogleSigninModule.java uses unchecked or unsafe operations.
+[RUN_GRADLEW] Note: Recompile with -Xlint:unchecked for details.
+[RUN_GRADLEW] > Task :react-native-svg:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] Note: Some input files use unchecked or unsafe operations.
+[RUN_GRADLEW] Note: Recompile with -Xlint:unchecked for details.
+[RUN_GRADLEW] > Task :react-native-svg:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-svg:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-safe-area-context:compileReleaseKotlin
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-safe-area-context@5.6.2_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1_pbkoky4dbqac2bcj7rtlvmamy4/node_modules/react-native-safe-area-context/android/src/main/java/com/th3rdwave/safeareacontext/SafeAreaView.kt:59:23 'val uiImplementation: UIImplementation!' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] Note: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-fbsdk-next@13.4.1_expo@54.0.28_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0_/node_modules/react-native-fbsdk-next/android/src/main/java/com/facebook/reactnative/androidsdk/Utility.java uses unchecked or unsafe operations.
+[RUN_GRADLEW] Note: Recompile with -Xlint:unchecked for details.
+[RUN_GRADLEW] > Task :react-native-screens:buildCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :react-native-safe-area-context:compileReleaseJavaWithJavac
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :expo:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-safe-area-context:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :expo-constants:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-gesture-handler:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-picker_picker:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-reanimated:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-safe-area-context:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :expo:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-svg:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :expo-constants:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :expo-constants:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :expo:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:processReleaseManifest
+[RUN_GRADLEW] package="com.reactnativecommunity.asyncstorage" found in source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-async-storage+async-storage@2.2.0_react-native@0.81.5_@babel+core@7.28.5_@types_ig6lagr6sa7lblnafinownlff4/node_modules/@react-native-async-storage/async-storage/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+[RUN_GRADLEW] Recommendation: remove package="com.reactnativecommunity.asyncstorage" from the source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-async-storage+async-storage@2.2.0_react-native@0.81.5_@babel+core@7.28.5_@types_ig6lagr6sa7lblnafinownlff4/node_modules/@react-native-async-storage/async-storage/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] > Task :react-native-gesture-handler:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-gesture-handler:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-picker_picker:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:processReleaseManifest
+[RUN_GRADLEW] package="com.facebook.reactnative.androidsdk" found in source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-fbsdk-next@13.4.1_expo@54.0.28_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0_/node_modules/react-native-fbsdk-next/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+[RUN_GRADLEW] Recommendation: remove package="com.facebook.reactnative.androidsdk" from the source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-fbsdk-next@13.4.1_expo@54.0.28_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0_/node_modules/react-native-fbsdk-next/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-fbsdk-next@13.4.1_expo@54.0.28_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0_/node_modules/react-native-fbsdk-next/android/src/main/AndroidManifest.xml:41:9-44:48 Warning:
+[RUN_GRADLEW] 	property#android.adservices.AD_SERVICES_CONFIG@android:resource was tagged at AndroidManifest.xml:41 to replace other declarations but no other declaration present
+[RUN_GRADLEW] > Task :react-native-reanimated:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:processReleaseManifest
+[RUN_GRADLEW] package="com.reactnativecommunity.picker" found in source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-picker+picker@2.11.1_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.1_gqaysxj7gjr5adpkdtlj6r4xqm/node_modules/@react-native-picker/picker/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+[RUN_GRADLEW] Recommendation: remove package="com.reactnativecommunity.picker" from the source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-picker+picker@2.11.1_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.1_gqaysxj7gjr5adpkdtlj6r4xqm/node_modules/@react-native-picker/picker/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] > Task :react-native-safe-area-context:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:processReleaseManifest
+[RUN_GRADLEW] package="com.reactnativegooglesignin" found in source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+[RUN_GRADLEW] Recommendation: remove package="com.reactnativegooglesignin" from the source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/@react-native-google-signin+google-signin@16.0.0_expo@54.0.28_react-native@0.81.5_@babel+core_xs54lgdp2veqe4szokyjkutvuy/node_modules/@react-native-google-signin/google-signin/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] > Task :react-native-svg:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-reanimated:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-svg:processReleaseManifest
+[RUN_GRADLEW] > Task :expo:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-safe-area-context:processReleaseManifest
+[RUN_GRADLEW] package="com.th3rdwave.safeareacontext" found in source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-safe-area-context@5.6.2_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1_pbkoky4dbqac2bcj7rtlvmamy4/node_modules/react-native-safe-area-context/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] Setting the namespace via the package attribute in the source AndroidManifest.xml is no longer supported, and the value is ignored.
+[RUN_GRADLEW] Recommendation: remove package="com.th3rdwave.safeareacontext" from the source AndroidManifest.xml: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-safe-area-context@5.6.2_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1_pbkoky4dbqac2bcj7rtlvmamy4/node_modules/react-native-safe-area-context/android/src/main/AndroidManifest.xml.
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :expo-constants:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-gesture-handler:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-maps:compileReleaseJavaWithJavac
+[RUN_GRADLEW] Note: Some input files use or override a deprecated API.
+[RUN_GRADLEW] Note: Recompile with -Xlint:deprecation for details.
+[RUN_GRADLEW] Note: Some input files use unchecked or unsafe operations.
+[RUN_GRADLEW] Note: Recompile with -Xlint:unchecked for details.
+[RUN_GRADLEW] > Task :react-native-safe-area-context:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-reanimated:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-svg:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :expo:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :expo-constants:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-gesture-handler:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-picker_picker:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-reanimated:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-safe-area-context:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-svg:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-safe-area-context:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-safe-area-context:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-maps:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-maps:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-maps:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-maps:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-maps:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-maps:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-picker_picker:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-maps:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-maps:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-svg:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :expo:mergeReleaseShaders
+[RUN_GRADLEW] > Task :expo:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :expo:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :expo:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:mergeReleaseAssets
+[RUN_GRADLEW] > Task :expo-constants:mergeReleaseShaders
+[RUN_GRADLEW] > Task :expo-constants:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :expo-constants:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-gesture-handler:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-gesture-handler:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-gesture-handler:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :expo-modules-core:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :react-native-screens:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :react-native-gesture-handler:mergeReleaseAssets
+[RUN_GRADLEW] > Task :expo-constants:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-picker_picker:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-picker_picker:compileReleaseShaders
+[RUN_GRADLEW] NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-reanimated:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-reanimated:compileReleaseShaders
+[RUN_GRADLEW] NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-reanimated:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-picker_picker:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-reanimated:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-safe-area-context:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-safe-area-context:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-safe-area-context:mergeReleaseAssets
+[RUN_GRADLEW] > Task :expo:extractProguardFiles
+[RUN_GRADLEW] > Task :expo-constants:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-maps:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-maps:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-maps:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-svg:mergeReleaseShaders
+[RUN_GRADLEW] > Task :expo:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-svg:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:processReleaseJavaRes NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-svg:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:processReleaseJavaRes NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-gesture-handler:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-reanimated:processReleaseJavaRes
+[RUN_GRADLEW] NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-reanimated:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-reanimated:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-svg:processReleaseJavaRes NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-svg:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-svg:extractProguardFiles
+[RUN_GRADLEW] > Task :app:checkReleaseDuplicateClasses
+[RUN_GRADLEW] > Task :expo-constants:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-gesture-handler:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:processReleaseJavaRes
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-screens:buildCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :react-native-svg:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-svg:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-maps:processReleaseJavaRes NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-picker_picker:processReleaseJavaRes NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-picker_picker:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-maps:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-safe-area-context:processReleaseJavaRes
+[RUN_GRADLEW] > Task :react-native-maps:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-safe-area-context:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-safe-area-context:extractProguardFiles
+[RUN_GRADLEW] > Task :react-native-fbsdk-next:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:stripReleaseDebugSymbols NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:copyReleaseJniLibsProjectAndLocalJars
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :react-native-picker_picker:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-safe-area-context:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-screens:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :react-native-safe-area-context:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-gesture-handler:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :react-native-safe-area-context:stripReleaseDebugSymbols NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-safe-area-context:copyReleaseJniLibsProjectAndLocalJars
+[RUN_GRADLEW] > Task :react-native-safe-area-context:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :expo-modules-core:buildCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :react-native-screens:buildCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :react-native-screens:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :expo-modules-core:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :react-native-picker_picker:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:stripReleaseDebugSymbols
+[RUN_GRADLEW] NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:copyReleaseJniLibsProjectAndLocalJars
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :react-native-maps:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-maps:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-picker_picker:stripReleaseDebugSymbols NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-picker_picker:copyReleaseJniLibsProjectAndLocalJars
+[RUN_GRADLEW] > Task :react-native-picker_picker:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :react-native-google-signin_google-signin:extractReleaseAnnotations
+[RUN_GRADLEW] > Task :react-native-safe-area-context:extractReleaseAnnotations
+[RUN_GRADLEW] > Task :react-native-screens:buildCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :react-native-screens:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :react-native-screens:mergeReleaseNativeLibs
+[RUN_GRADLEW] > Task :react-native-screens:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :react-native-screens:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseResValues
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseResources
+[RUN_GRADLEW] > Task :app:buildKotlinToolingMetadata
+[RUN_GRADLEW] > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :app:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :react-native-screens:packageReleaseResources
+[RUN_GRADLEW] > Task :react-native-screens:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseRFile
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] env: load .env.production .env
+[RUN_GRADLEW] env: export EXPO_PUBLIC_PROJECT_ID EXPO_PUBLIC_PREVIEW_MODE EXPO_PUBLIC_USE_MOCK_DATA
+[RUN_GRADLEW] React Compiler enabled
+[RUN_GRADLEW] > Task :expo-modules-core:buildCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :react-native-async-storage_async-storage:extractReleaseAnnotations
+[RUN_GRADLEW] > Task :react-native-picker_picker:extractReleaseAnnotations
+[RUN_GRADLEW] > Task :react-native-worklets:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Starting Metro Bundler
+[RUN_GRADLEW] warning: Bundler cache is empty, rebuilding (this may take a minute)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓░░░░░░░░░░░░░░ 16.0% ( 5/13)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓░░░░░░░░░░░░░░ 16.0% ( 64/211)
+[RUN_GRADLEW] > Task :react-native-screens:compileReleaseKotlin
+[RUN_GRADLEW] > Task :react-native-worklets:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓░░░░░░░░░░░░░ 21.8% (143/306)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓░░░░░░░░░ 44.2% (329/495)
+[RUN_GRADLEW] > Task :react-native-worklets:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :react-native-worklets:generateJsonModelRelease
+[RUN_GRADLEW] > Task :react-native-worklets:prefabReleaseConfigurePackage
+[RUN_GRADLEW] > Task :expo-modules-core:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 59.2% (464/603)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 67.6% (564/709)
+[RUN_GRADLEW] > Task :react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 67.6% (570/744)
+[RUN_GRADLEW] > Task :react-native-reanimated:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 67.6% (598/762)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (691/833)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (728/893)
+[RUN_GRADLEW] > Task :react-native-reanimated:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% ( 768/1018)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% ( 864/1089)
+[RUN_GRADLEW] > Task :react-native-reanimated:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :react-native-reanimated:generateJsonModelRelease
+[RUN_GRADLEW] > Task :react-native-reanimated:prefabReleaseConfigurePackage
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% ( 931/1201)
+[RUN_GRADLEW] > Task :react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]
+[RUN_GRADLEW] > Task :react-native-screens:compileReleaseKotlin
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/RNScreensPackage.kt:56:9 The corresponding parameter in the supertype 'BaseReactPackage' is named 'name'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/RNScreensPackage.kt:57:9 The corresponding parameter in the supertype 'BaseReactPackage' is named 'reactContext'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/RNScreensPackage.kt:70:17 'constructor(name: String, className: String, canOverrideExistingModule: Boolean, needsEagerInit: Boolean, hasConstants: Boolean, isCxxModule: Boolean, isTurboModule: Boolean): ReactModuleInfo' is deprecated. This constructor is deprecated and will be removed in the future. Use ReactModuleInfo(String, String, boolean, boolean, boolean, boolean)].
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt:48:77 Unchecked cast of '(CoordinatorLayout.Behavior<View!>?..CoordinatorLayout.Behavior<*>?)' to 'BottomSheetBehavior<Screen>'.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt:383:36 'fun setTranslucent(screen: Screen, activity: Activity?, context: ReactContext?): Unit' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt:402:36 'fun setColor(screen: Screen, activity: Activity?, context: ReactContext?): Unit' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt:420:36 'fun setNavigationBarColor(screen: Screen, activity: Activity?): Unit' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt:437:36 'fun setNavigationBarTranslucent(screen: Screen, activity: Activity?): Unit' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:217:31 'var targetElevation: Float' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:220:13 'fun setHasOptionsMenu(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:397:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:404:22 'fun onPrepareOptionsMenu(p0: Menu): Unit' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:407:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt:412:22 'fun onCreateOptionsMenu(p0: Menu, p1: MenuInflater): Unit' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt:435:18 'val reactNativeHost: ReactNativeHost' is deprecated. You should not use ReactNativeHost directly in the New Architecture. Use ReactHost instead.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenViewManager.kt:203:14 'var statusBarColor: Int?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenViewManager.kt:220:14 'var isStatusBarTranslucent: Boolean?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenViewManager.kt:237:14 'var navigationBarColor: Int?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenViewManager.kt:246:14 'var isNavigationBarTranslucent: Boolean?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:55:42 'fun replaceSystemWindowInsets(p0: Int, p1: Int, p2: Int, p3: Int): WindowInsetsCompat' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:56:39 'val systemWindowInsetLeft: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:58:39 'val systemWindowInsetRight: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:59:39 'val systemWindowInsetBottom: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:102:53 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:106:37 'var statusBarColor: Int?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:113:48 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:116:32 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:162:49 'var isStatusBarTranslucent: Boolean?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:218:43 'var navigationBarColor: Int?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:218:72 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:224:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:241:55 'var isNavigationBarTranslucent: Boolean?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:283:13 'fun setColor(screen: Screen, activity: Activity?, context: ReactContext?): Unit' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:285:13 'fun setTranslucent(screen: Screen, activity: Activity?, context: ReactContext?): Unit' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:289:13 'fun setNavigationBarColor(screen: Screen, activity: Activity?): Unit' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:290:13 'fun setNavigationBarTranslucent(screen: Screen, activity: Activity?): Unit' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:354:42 'var statusBarColor: Int?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:356:48 'var isStatusBarTranslucent: Boolean?' is deprecated. For apps targeting SDK 35 or above this prop has no effect because edge-to-edge is enabled by default and the status bar is always translucent.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:359:57 'var navigationBarColor: Int?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenWindowTraits.kt:360:63 'var isNavigationBarTranslucent: Boolean?' is deprecated. For all apps targeting Android SDK 35 or above edge-to-edge is enabled by default.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:7:8 'object ReactFeatureFlags : Any' is deprecated. Use com.facebook.react.internal.featureflags.ReactNativeFeatureFlags instead.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:25:13 'object ReactFeatureFlags : Any' is deprecated. Use com.facebook.react.internal.featureflags.ReactNativeFeatureFlags instead.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:32:9 The corresponding parameter in the supertype 'ReactViewGroup' is named 'left'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:33:9 The corresponding parameter in the supertype 'ReactViewGroup' is named 'top'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:34:9 The corresponding parameter in the supertype 'ReactViewGroup' is named 'right'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:35:9 The corresponding parameter in the supertype 'ReactViewGroup' is named 'bottom'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:71:9 The corresponding parameter in the supertype 'RootView' is named 'childView'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:72:9 The corresponding parameter in the supertype 'RootView' is named 'ev'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:79:46 The corresponding parameter in the supertype 'RootView' is named 'ev'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:83:9 The corresponding parameter in the supertype 'RootView' is named 'childView'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:84:9 The corresponding parameter in the supertype 'RootView' is named 'ev'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/BottomSheetDialogRootView.kt:95:34 The corresponding parameter in the supertype 'RootView' is named 't'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingView.kt:63:9 The corresponding parameter in the supertype 'ReactCompoundView' is named 'touchX'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingView.kt:64:9 The corresponding parameter in the supertype 'ReactCompoundView' is named 'touchY'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingView.kt:68:9 The corresponding parameter in the supertype 'ReactCompoundViewGroup' is named 'touchX'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingView.kt:69:9 The corresponding parameter in the supertype 'ReactCompoundViewGroup' is named 'touchY'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] w: file:///private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/node_modules/.pnpm/react-native-screens@4.16.0_react-native@0.81.5_@babel+core@7.28.5_@types+react@19.1.17_react@19.1.0__react@19.1.0/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/TabsHostViewManager.kt:37:9 The corresponding parameter in the supertype 'TabsHostViewManager' is named 'view'. This may cause problems when calling this function with named arguments.
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% ( 970/1245)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (1088/1309)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (1170/1485)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (1261/1546)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 71.5% (1340/1623)
+[RUN_GRADLEW] > Task :react-native-gesture-handler:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 75.8% (1478/1719)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 77.1% (1516/1726)
+[RUN_GRADLEW] > Task :react-native-gesture-handler:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 84.0% (1585/1729)
+[RUN_GRADLEW] > Task :expo-modules-core:buildCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :react-native-gesture-handler:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 85.7% (1694/1841)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 89.5% (1780/1882)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 97.1% (1916/1961)
+[RUN_GRADLEW] > Task :react-native-gesture-handler:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :react-native-screens:javaPreCompileRelease
+[RUN_GRADLEW] > Task :app:createBundleReleaseJsAndAssets
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (2041/2041)
+[RUN_GRADLEW] Android Bundled 95174ms node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js (2041 modules)
+[RUN_GRADLEW] Android node_modules/.pnpm/expo-router@6.0.18_37yisw3xotejy4k546jklulcey/node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (2041/2041)
+[RUN_GRADLEW] Writing bundle output to: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/android/app/build/generated/assets/createBundleReleaseJsAndAssets/index.android.bundle
+[RUN_GRADLEW] Writing sourcemap output to: /private/var/folders/7l/qw51m0n51k377wff8w5b3kgr0000gp/T/eas-build-local-nodejs/d92ed6c6-ab67-4cd8-8f95-1993f4547519/build/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map
+[RUN_GRADLEW] Copying 50 asset files
+[RUN_GRADLEW] Done writing bundle output
+[RUN_GRADLEW] Done writing sourcemap output
+[RUN_GRADLEW] > Task :react-native-screens:compileReleaseJavaWithJavac
+[RUN_GRADLEW] > Task :react-native-screens:bundleLibRuntimeToDirRelease
+[RUN_GRADLEW] > Task :react-native-screens:writeReleaseAarMetadata
+[RUN_GRADLEW] > Task :react-native-screens:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :react-native-screens:processReleaseManifest
+[RUN_GRADLEW] > Task :react-native-screens:compileReleaseLibraryResources
+[RUN_GRADLEW] > Task :react-native-screens:bundleLibCompileToJarRelease
+[RUN_GRADLEW] > Task :react-native-screens:prepareReleaseArtProfile
+[RUN_GRADLEW] > Task :react-native-screens:bundleLibRuntimeToJarRelease
+[RUN_GRADLEW] > Task :react-native-screens:mergeReleaseShaders
+[RUN_GRADLEW] > Task :react-native-screens:compileReleaseShaders NO-SOURCE
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseAssets UP-TO-DATE
+[RUN_GRADLEW] > Task :react-native-screens:mergeReleaseAssets
+[RUN_GRADLEW] > Task :react-native-screens:processReleaseJavaRes
+[RUN_GRADLEW] > Task :react-native-screens:createFullJarRelease
+[RUN_GRADLEW] > Task :react-native-screens:extractProguardFiles
+[RUN_GRADLEW] > Task :expo-modules-core:mergeReleaseJniLibFolders
+[RUN_GRADLEW] > Task :expo-modules-core:mergeReleaseNativeLibs
+[RUN_GRADLEW] > Task :expo-modules-core:copyReleaseJniLibsProjectOnly
+[RUN_GRADLEW] > Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[RUN_GRADLEW] > Task :expo-modules-core:generateReleaseBuildConfig
+[RUN_GRADLEW] > Task :expo-modules-core:generateReleaseResValues
+[RUN_GRADLEW] > Task :expo-modules-core:generateReleaseResources
+[RUN_GRADLEW] > Task :expo-modules-core:packageReleaseResources
+[RUN_GRADLEW] > Task :expo-modules-core:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :expo-modules-core:generateReleaseRFile
+[RUN_GRADLEW] > Task :react-native-worklets:buildCMakeRelWithDebInfo[armeabi-v7a][worklets]
+[RUN_GRADLEW] > Task :react-native-screens:generateReleaseLintModel
+[RUN_GRADLEW] > Task :react-native-screens:prepareLintJarForPublish
+[RUN_GRADLEW] > Task :react-native-screens:stripReleaseDebugSymbols
+[RUN_GRADLEW] > Task :react-native-screens:copyReleaseJniLibsProjectAndLocalJars
+[RUN_GRADLEW] > Task :react-native-screens:extractDeepLinksForAarRelease
+[RUN_GRADLEW] > Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+[RUN_GRADLEW] > Task :expo-modules-core:compileReleaseKotlin
+[RUN_GRADLEW] > Task :app:configureCMakeRelWithDebInfo[armeabi-v7a]
+[RUN_GRADLEW] > Task :app:configureCMakeRelWithDebInfo[x86]
+[RUN_GRADLEW] > Task :app:configureCMakeRelWithDebInfo[x86_64]
+[RUN_GRADLEW] > Task :app:generateReleaseResValues
+[RUN_GRADLEW] > Task :app:generateReleaseResources
+[RUN_GRADLEW] > Task :app:packageReleaseResources
+[RUN_GRADLEW] > Task :app:parseReleaseLocalResources
+[RUN_GRADLEW] > Task :app:createReleaseCompatibleScreenManifests
+[RUN_GRADLEW] > Task :app:extractDeepLinksRelease
+[RUN_GRADLEW] > Task :app:javaPreCompileRelease
+[RUN_GRADLEW] > Task :app:desugarReleaseFileDependencies
+[RUN_GRADLEW] > Task :app:mergeReleaseStartupProfile
+[RUN_GRADLEW] > Task :react-native-screens:extractReleaseAnnotations
+[RUN_GRADLEW] > Task :app:mergeExtDexRelease
+[RUN_GRADLEW] > Task :react-native-worklets:buildCMakeRelWithDebInfo[x86][worklets]

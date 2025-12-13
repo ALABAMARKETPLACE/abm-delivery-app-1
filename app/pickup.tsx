@@ -21,12 +21,16 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { OrdersService, Order, OrderStatus } from "@/src/services";
 import Toast from "react-native-toast-message";
+import { Footer } from "@/components/common/Footer";
+import { historyStorageService } from "@/src/services/history-storage.service";
+import { useAuth } from "@/hooks/useAuth";
 
 type PickupTab = "pending" | "ready" | "completed";
 
 export default function PickupScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+  const { user } = useAuth();
 
   const [activeTab, setActiveTab] = useState<PickupTab>("pending");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -89,14 +93,36 @@ export default function PickupScreen() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const response = await OrdersService.getMyOrders();
+      const response = await OrdersService.getCompanyOrders({
+        page: 1,
+        limit: 100,
+      });
       if (response.success && response.data) {
         const ordersArray = Array.isArray(response.data)
           ? response.data
-          : (response.data as any).orders || [];
+          : response.data.items || [];
+        console.log("📦 Orders fetched:", ordersArray.length);
+        if (ordersArray.length > 0) {
+          console.log(
+            "📦 First order buyer data:",
+            JSON.stringify(ordersArray[0].buyer, null, 2)
+          );
+        }
         setOrders(ordersArray);
+
+        // Save orders to history for persistence
+        if (user?.id) {
+          for (const order of ordersArray) {
+            await historyStorageService.saveOrderToHistory(
+              order,
+              "company",
+              user.id
+            );
+          }
+        }
       }
     } catch (error: any) {
+      console.error("Fetch orders error:", error);
       Toast.show({
         type: "error",
         text1: "Error",
@@ -118,19 +144,38 @@ export default function PickupScreen() {
 
     // Filter by tab
     if (activeTab === "pending") {
+      // Orders accepted by company but NOT yet assigned to driver
+      // Status: ACCEPTED or ASSIGNED with no driver assigned yet
       filtered = filtered.filter(
-        (order) => order.status === "pending" || order.status === "assigned"
+        (order) =>
+          (order.status === OrderStatus.ACCEPTED ||
+            order.status === OrderStatus.ASSIGNED) &&
+          !order.assignedDriver
       );
     } else if (activeTab === "ready") {
-      filtered = filtered.filter((order) => order.status === "assigned");
+      // Orders that driver has accepted (package received by driver onwards)
+      // Driver must have accepted - starts from PACKAGE_RECEIVED status
+      filtered = filtered.filter(
+        (order) =>
+          order.status === OrderStatus.PACKAGE_RECEIVED ||
+          order.status === OrderStatus.PICKED_UP ||
+          order.status === OrderStatus.IN_TRANSIT ||
+          order.status === OrderStatus.OUT_FOR_DELIVERY
+      );
     } else if (activeTab === "completed") {
-      filtered = filtered.filter((order) => order.status === "delivered");
+      // All delivered orders
+      filtered = filtered.filter(
+        (order) => order.status === OrderStatus.DELIVERED
+      );
     }
 
-    // Filter by search query
+    // Filter by search query - search by order number or ID
     if (searchQuery) {
-      filtered = filtered.filter((order) =>
-        order.id.toLowerCase().includes(searchQuery.toLowerCase())
+      const searchLower = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(
+        (order) =>
+          order.orderNumber.toLowerCase().includes(searchLower) ||
+          order.id.toLowerCase().includes(searchLower)
       );
     }
 
@@ -148,10 +193,12 @@ export default function PickupScreen() {
     }
 
     const code = manualCode.trim().toLowerCase();
-    // Find order by ID (partial match)
+    // Find order by ID or order number (partial match)
     const order = orders.find(
       (o) =>
-        o.id.toLowerCase().includes(code) || o.id.toLowerCase().startsWith(code)
+        o.id.toLowerCase().includes(code) ||
+        o.id.toLowerCase().startsWith(code) ||
+        o.orderNumber.toLowerCase().includes(code)
     );
 
     if (order) {
@@ -172,10 +219,7 @@ export default function PickupScreen() {
     if (!selectedOrder) return;
 
     try {
-      const response = await OrdersService.updateOrderStatus(
-        selectedOrder.id,
-        OrderStatus.ASSIGNED
-      );
+      const response = await OrdersService.markAsPickedUp(selectedOrder.id);
 
       if (response.success) {
         Toast.show({
@@ -290,16 +334,6 @@ export default function PickupScreen() {
         <View style={styles.orderDetails}>
           <View style={styles.detailRow}>
             <Ionicons
-              name="person-outline"
-              size={16}
-              color={theme.textSecondary}
-            />
-            <Text style={[styles.detailText, { color: theme.textSecondary }]}>
-              Order #{order.id.substring(0, 8)}
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Ionicons
               name="cube-outline"
               size={16}
               color={theme.textSecondary}
@@ -313,6 +347,160 @@ export default function PickupScreen() {
                 : "N/A"}
             </Text>
           </View>
+
+          {/* Buyer Details - Always show in completed tab */}
+          <View style={styles.detailRow}>
+            <Ionicons
+              name="person-outline"
+              size={16}
+              color={theme.textSecondary}
+            />
+            <Text style={[styles.detailText, { color: theme.textSecondary }]}>
+              Buyer: {order.buyer?.firstName || "Unknown"}{" "}
+              {order.buyer?.lastName || ""}
+            </Text>
+          </View>
+          {(activeTab === "completed" || order.buyer?.phone) && (
+            <View style={styles.detailRow}>
+              <Ionicons
+                name="call-outline"
+                size={16}
+                color={theme.textSecondary}
+              />
+              <Text style={[styles.detailText, { color: theme.textSecondary }]}>
+                {order.buyer?.phone || "N/A"}
+              </Text>
+            </View>
+          )}
+          {(activeTab === "completed" || order.buyer?.email) && (
+            <View style={styles.detailRow}>
+              <Ionicons
+                name="mail-outline"
+                size={16}
+                color={theme.textSecondary}
+              />
+              <Text
+                style={[styles.detailText, { color: theme.textSecondary }]}
+                numberOfLines={1}
+              >
+                {order.buyer?.email || "N/A"}
+              </Text>
+            </View>
+          )}
+          {(activeTab === "completed" ||
+            ("address" in (order.buyer ?? {}) &&
+              (order.buyer as any).address)) && (
+            <View style={styles.detailRow}>
+              <Ionicons
+                name="location-outline"
+                size={16}
+                color={theme.textSecondary}
+              />
+              <Text
+                style={[styles.detailText, { color: theme.textSecondary }]}
+                numberOfLines={2}
+              >
+                {(order.buyer as any)?.address || "N/A"}
+              </Text>
+            </View>
+          )}
+
+          {/* Driver Details - Hide in pending tab, show in ready/completed */}
+          {activeTab !== "pending" &&
+            (order.assignedDriver || (order as any).driver) && (
+              <>
+                <View
+                  style={[styles.divider, { backgroundColor: theme.border }]}
+                />
+                <View style={styles.detailRow}>
+                  <MaterialCommunityIcons
+                    name="truck-delivery"
+                    size={16}
+                    color={theme.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.detailText,
+                      { color: theme.text, fontWeight: "600" },
+                    ]}
+                  >
+                    Driver:{" "}
+                    {order.assignedDriver?.firstName ||
+                      (order as any).driver?.user?.firstName ||
+                      (order as any).driver?.name?.split(" ")[0] ||
+                      "Unknown"}{" "}
+                    {order.assignedDriver?.lastName ||
+                      (order as any).driver?.user?.lastName ||
+                      (order as any).driver?.name?.split(" ")[1] ||
+                      ""}
+                  </Text>
+                </View>
+                {(activeTab === "completed" ||
+                  order.assignedDriver?.phone ||
+                  (order as any).driver?.phone ||
+                  (order as any).driver?.user?.phone) && (
+                  <View style={styles.detailRow}>
+                    <Ionicons
+                      name="call-outline"
+                      size={16}
+                      color={theme.primary}
+                    />
+                    <Text
+                      style={[
+                        styles.detailText,
+                        { color: theme.textSecondary },
+                      ]}
+                    >
+                      {order.assignedDriver?.phone ||
+                        (order as any).driver?.user?.phone ||
+                        (order as any).driver?.phone ||
+                        "N/A"}
+                    </Text>
+                  </View>
+                )}
+                {activeTab === "completed" && (
+                  <View style={styles.detailRow}>
+                    <Ionicons
+                      name="mail-outline"
+                      size={16}
+                      color={theme.primary}
+                    />
+                    <Text
+                      style={[
+                        styles.detailText,
+                        { color: theme.textSecondary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {(order as any).driver?.user?.email ||
+                        (order as any).driver?.email ||
+                        "N/A"}
+                    </Text>
+                  </View>
+                )}
+                {(order.assignedDriver?.vehicleNumber ||
+                  (order as any).driver?.vehicleNumber) && (
+                  <View style={styles.detailRow}>
+                    <MaterialCommunityIcons
+                      name="truck"
+                      size={16}
+                      color={theme.primary}
+                    />
+                    <Text
+                      style={[
+                        styles.detailText,
+                        { color: theme.textSecondary },
+                      ]}
+                    >
+                      Vehicle:{" "}
+                      {order.assignedDriver?.vehicleNumber ||
+                        (order as any).driver?.vehicleNumber}
+                    </Text>
+                  </View>
+                )}
+              </>
+            )}
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <View style={styles.detailRow}>
             <Ionicons
               name="time-outline"
@@ -323,25 +511,6 @@ export default function PickupScreen() {
               {new Date(order.createdAt).toLocaleDateString()}
             </Text>
           </View>
-        </View>
-
-        <View style={styles.orderActions}>
-          {activeTab === "pending" && (
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: theme.primary }]}
-              onPress={() => {
-                setSelectedOrder(order);
-                setShowConfirmModal(true);
-              }}
-            >
-              <MaterialCommunityIcons
-                name="check-circle"
-                size={18}
-                color="#FFF"
-              />
-              <Text style={styles.actionButtonText}>Mark Picked Up</Text>
-            </TouchableOpacity>
-          )}
         </View>
       </LinearGradient>
     </Animated.View>
@@ -433,6 +602,9 @@ export default function PickupScreen() {
           ) : (
             filteredOrders.map((order, index) => renderOrderCard(order, index))
           )}
+
+          {/* Footer */}
+          <Footer />
         </ScrollView>
 
         {/* Manual Code Entry Modal */}
@@ -764,6 +936,10 @@ const styles = StyleSheet.create({
   detailText: {
     fontSize: 14,
     flex: 1,
+  },
+  divider: {
+    height: 1,
+    marginVertical: 4,
   },
   orderActions: {
     flexDirection: "row",

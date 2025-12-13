@@ -12,6 +12,7 @@ import {
 import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Footer } from "@/components/common/Footer";
 import { useAuth } from "@/hooks/useAuth";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -534,6 +535,11 @@ export default function ProfileScreen() {
           >
             Version 1.0.0 • Build 2025.12
           </ThemedText>
+
+          {/* Footer with full width */}
+          <View style={styles.footerContainer}>
+            <Footer />
+          </View>
         </ScrollView>
       </LinearGradient>
     </View>
@@ -841,5 +847,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     opacity: 0.5,
     fontWeight: "500",
+  },
+  footerContainer: {
+    marginTop: 32,
+    marginHorizontal: -20,
+    width: width,
   },
 });

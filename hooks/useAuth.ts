@@ -2,7 +2,9 @@ import { useState, useCallback, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LoginCredentials } from "@/lib/schemas";
 import { AuthService } from "@/src/services/auth.service";
+import GoogleAuthService from "@/src/services/google-auth.service";
 import { notifyTokenChange } from "./useAuthToken";
+import { useAuthStore } from "@/src/store";
 
 interface TokenData {
   accessToken?: string;
@@ -20,14 +22,20 @@ export function useAuth() {
   const [user, setUser] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Get auth store actions
+  const authStore = useAuthStore();
+
   // Load user from storage on mount
   useEffect(() => {
     const loadUser = async () => {
       try {
         const storedUser = await AsyncStorage.getItem("user");
         if (storedUser) {
-          setUser(JSON.parse(storedUser));
-          console.log("✅ User loaded from storage:", JSON.parse(storedUser));
+          const parsedUser = JSON.parse(storedUser);
+          setUser(parsedUser);
+          // Also update the auth store
+          authStore.setUser(parsedUser);
+          console.log("✅ User loaded from storage:", parsedUser);
         }
       } catch (err) {
         console.error("Error loading user from storage:", err);
@@ -73,7 +81,11 @@ export function useAuth() {
           // Notify that token has changed
           notifyTokenChange();
 
+          // Update both local state and Zustand store
           setUser(user);
+          authStore.setUser(user);
+          authStore.setToken(accessToken, refreshToken);
+
           console.log("✅ Login successful:", user);
           return { success: true, data: { user, token: accessToken } };
         } else {
@@ -127,7 +139,11 @@ export function useAuth() {
           // Notify that token has changed
           notifyTokenChange();
 
+          // Update both local state and Zustand store
           setUser(user);
+          authStore.setUser(user);
+          authStore.setToken(accessToken, refreshToken);
+
           console.log("✅ Registration successful:", user);
           return { success: true, data: { user, token: accessToken } };
         } else {
@@ -166,26 +182,106 @@ export function useAuth() {
     // Notify that token has changed
     notifyTokenChange();
 
+    // Clear both local state and Zustand store
     setUser(null);
     setError(null);
-    console.log("✅ Logged out successfully");
-  }, []);
+    authStore.logout();
 
-  const updateUser = useCallback(async (updatedUser: any) => {
+    console.log("✅ Logged out successfully");
+  }, [authStore]);
+
+  const updateUser = useCallback(
+    async (updatedUser: any) => {
+      try {
+        await AsyncStorage.setItem("user", JSON.stringify(updatedUser));
+        // Update both local state and Zustand store
+        setUser(updatedUser);
+        authStore.setUser(updatedUser);
+        console.log("✅ User updated:", updatedUser);
+      } catch (err) {
+        console.error("Error updating user:", err);
+      }
+    },
+    [authStore]
+  );
+
+  /**
+   * Sign in with Google
+   * Returns Google user info and sends to backend for authentication
+   */
+  const loginWithGoogle = useCallback(async (): Promise<AuthResponse> => {
+    setLoading(true);
+    setError(null);
     try {
-      await AsyncStorage.setItem("user", JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      console.log("✅ User updated:", updatedUser);
+      console.log("🔐 Attempting Google Sign-In...");
+
+      // Step 1: Sign in with Google
+      const googleResult = await GoogleAuthService.signIn();
+
+      if (!googleResult.success || !googleResult.data) {
+        return {
+          success: false,
+          error: googleResult.error || "Google Sign-In failed",
+        };
+      }
+
+      const { idToken, user: googleUser } = googleResult.data;
+
+      console.log("📡 Sending Google token to backend...");
+
+      // Step 2: Send Google ID token to your backend for verification
+      const response = await AuthService.loginWithGoogle({
+        idToken: idToken!,
+        email: googleUser.email!,
+        name: googleUser.name || "",
+        photo: googleUser.photo || "",
+      });
+
+      if (response.success && response.data) {
+        const { user } = response.data;
+        const tokens: TokenData = response.data.tokens || {};
+        const accessToken = tokens.accessToken || response.data.accessToken;
+        const refreshToken = tokens.refreshToken || response.data.refreshToken;
+
+        if (!accessToken || !refreshToken) {
+          throw new Error("No tokens received from server");
+        }
+
+        // Store tokens and user
+        await AsyncStorage.setItem("authToken", accessToken);
+        await AsyncStorage.setItem("refreshToken", refreshToken);
+        await AsyncStorage.setItem("user", JSON.stringify(user));
+
+        notifyTokenChange();
+
+        setUser(user);
+        authStore.setUser(user);
+        authStore.setToken(accessToken, refreshToken);
+
+        console.log("✅ Google Sign-In successful:", user);
+        return { success: true, data: { user, token: accessToken } };
+      } else {
+        const errorMsg = response.message || "Google authentication failed";
+        setError(errorMsg);
+        return { success: false, error: errorMsg };
+      }
     } catch (err) {
-      console.error("Error updating user:", err);
+      const errorMessage =
+        err instanceof Error ? err.message : "An error occurred";
+      setError(errorMessage);
+      console.log("❌ Google Sign-In error:", errorMessage);
+      return { success: false, error: errorMessage };
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [authStore]);
 
   return {
     user,
     loading,
     error,
     login,
+    loginWithGoogle,
     register,
     logout,
     updateUser,
