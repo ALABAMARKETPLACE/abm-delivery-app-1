@@ -5,8 +5,10 @@ import {
   Alert,
   ScrollView,
   Dimensions,
+  useColorScheme,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -20,6 +22,8 @@ const { width } = Dimensions.get("window");
 export default function SettingsScreen() {
   const router = useRouter();
   const { logout } = useAuth();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   const handleLogout = () => {
     Alert.alert("Logout", "Are you sure you want to logout?", [
@@ -40,7 +44,15 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={
+          isDark
+            ? ["#1a1a2e", "#16213e", "#0f172a"]
+            : ["#FFFFFF", "#FFF5F0", "#FFE8DC", "#FFDAC8"]
+        }
+        style={StyleSheet.absoluteFill}
+      />
       <ScreenHeader title="Settings" />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -119,7 +131,7 @@ export default function SettingsScreen() {
           <Footer />
         </View>
       </ScrollView>
-    </ThemedView>
+    </View>
   );
 }
 

@@ -402,22 +402,38 @@ export default function CompanyDashboard() {
 
   const fetchCompanyDrivers = async () => {
     try {
+      console.log("📋 Fetching company drivers...");
       const response = await DriversService.getCompanyDrivers({
         page: 1,
         limit: 100,
       });
+      console.log("📋 Drivers response:", response);
       if (response.success && response.data) {
         const drivers = Array.isArray(response.data)
           ? response.data
           : response.data.items || [];
+        console.log(
+          `✅ Loaded ${drivers.length} drivers:`,
+          drivers.map(
+            (d) =>
+              `${d.firstName} ${d.lastName} (${d.isAvailable ? "available" : "unavailable"})`
+          )
+        );
         setCompanyDrivers(drivers);
+      } else {
+        console.warn("⚠️ No driver data in response");
+        setCompanyDrivers([]);
       }
-    } catch {
+    } catch (error) {
+      console.error("❌ Error fetching drivers:", error);
       setCompanyDrivers([]);
     }
   };
 
   const handleAssignDriver = async (orderId: string, driverId: string) => {
+    console.log("🚀 handleAssignDriver called");
+    console.log("   Order ID:", orderId);
+    console.log("   Driver ID:", driverId);
     setAssigningDriver(true);
     try {
       console.log(`👤 Assigning driver ${driverId} to order ${orderId}`);
@@ -427,6 +443,7 @@ export default function CompanyDashboard() {
         driverId,
         orderId
       );
+      console.log("📡 Assignment result:", result);
 
       if (result.success) {
         showToast.success("Driver assigned successfully!");
@@ -691,6 +708,13 @@ export default function CompanyDashboard() {
       color: "#10b981",
       isDark,
       onPress: () => router.push("/pickup"),
+    },
+    {
+      icon: "map-marker-radius",
+      label: "Live Map",
+      color: "#3b82f6",
+      isDark,
+      onPress: () => router.push("/company-tracking-map"),
     },
     {
       icon: "map-marker-path",
@@ -1227,12 +1251,32 @@ export default function CompanyDashboard() {
                                 styles.assignButtonDisabled,
                             ]}
                             onPress={() => {
+                              console.log(
+                                "🔵 Assign Driver button pressed for order:",
+                                order.id
+                              );
+                              console.log(
+                                "🔵 Order has assignedDriver?",
+                                !!order.assignedDriver
+                              );
+                              console.log(
+                                "🔵 Order has driver (legacy)?",
+                                !!(order as any).driver
+                              );
+
                               if (
                                 !order.assignedDriver &&
                                 !(order as any).driver
                               ) {
+                                console.log(
+                                  "✅ Opening driver assignment modal"
+                                );
                                 setSelectedOrderForAssignment(order);
                                 setShowAssignDriverModal(true);
+                              } else {
+                                console.log(
+                                  "⚠️ Order already has a driver assigned"
+                                );
                               }
                             }}
                             disabled={
@@ -1475,7 +1519,12 @@ export default function CompanyDashboard() {
               <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
                 Assign Driver
               </Text>
-              <TouchableOpacity onPress={() => setShowAssignDriverModal(false)}>
+              <TouchableOpacity
+                onPress={() => {
+                  console.log("🔴 Closing driver assignment modal");
+                  setShowAssignDriverModal(false);
+                }}
+              >
                 <Ionicons name="close" size={24} color={theme.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -1492,7 +1541,18 @@ export default function CompanyDashboard() {
             >
               <Picker
                 selectedValue={selectedDriverId}
-                onValueChange={setSelectedDriverId}
+                onValueChange={(value) => {
+                  console.log("👤 Driver selected:", value);
+                  const selectedDriver = companyDrivers.find(
+                    (d) => d.id === value
+                  );
+                  if (selectedDriver) {
+                    console.log(
+                      `   Selected: ${selectedDriver.firstName} ${selectedDriver.lastName}`
+                    );
+                  }
+                  setSelectedDriverId(value);
+                }}
                 style={styles.picker}
               >
                 <Picker.Item label="-- Select a driver --" value="" />
@@ -1506,6 +1566,17 @@ export default function CompanyDashboard() {
                     />
                   ))}
               </Picker>
+              {companyDrivers.filter((d) => d.isAvailable).length === 0 && (
+                <Text
+                  style={[
+                    styles.modalSubtitle,
+                    { color: "#EF4444", marginTop: 8 },
+                  ]}
+                >
+                  ⚠️ No available drivers found. Please make sure drivers are
+                  active.
+                </Text>
+              )}
             </View>
             <View style={styles.modalActions}>
               <TouchableOpacity
@@ -1530,14 +1601,31 @@ export default function CompanyDashboard() {
                   (!selectedDriverId || assigningDriver) &&
                     styles.modalButtonDisabled,
                 ]}
-                onPress={() =>
-                  selectedOrderForAssignment &&
-                  selectedDriverId &&
+                onPress={() => {
+                  console.log("🔵 Confirm button pressed");
+                  console.log(
+                    "   Selected Order:",
+                    selectedOrderForAssignment?.id
+                  );
+                  console.log("   Selected Driver:", selectedDriverId);
+
+                  if (!selectedOrderForAssignment) {
+                    console.error("❌ No order selected!");
+                    showToast.error("No order selected");
+                    return;
+                  }
+
+                  if (!selectedDriverId) {
+                    console.error("❌ No driver selected!");
+                    showToast.error("Please select a driver");
+                    return;
+                  }
+
                   handleAssignDriver(
                     selectedOrderForAssignment.id,
                     selectedDriverId
-                  )
-                }
+                  );
+                }}
                 disabled={!selectedDriverId || assigningDriver}
               >
                 <LinearGradient

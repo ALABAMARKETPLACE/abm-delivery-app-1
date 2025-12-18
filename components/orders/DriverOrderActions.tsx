@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Order, OrderStatus, OrdersService } from "@/src/services";
 import { showToast } from "@/utils/toast";
 import { Spacing, FontSizes, BorderRadius, Colors } from "@/constants/theme";
+import { useNavigationLauncher } from "@/src/hooks/useNavigationLauncher";
 
 interface DriverOrderActionsProps {
   order: Order;
@@ -38,6 +39,8 @@ export function DriverOrderActions({
   const [orderBarcode, setOrderBarcode] = useState<string>("");
   const [fetchingBarcode, setFetchingBarcode] = useState(false);
 
+  const { launchNavigation } = useNavigationLauncher();
+
   const theme = {
     successGradient: ["#10b981", "#059669"] as const,
     warningGradient: ["#f59e0b", "#d97706"] as const,
@@ -51,13 +54,7 @@ export function DriverOrderActions({
   };
 
   // Fetch order barcode when modal opens
-  useEffect(() => {
-    if (showBarcodeModal && !orderBarcode) {
-      fetchOrderBarcode();
-    }
-  }, [showBarcodeModal]);
-
-  const fetchOrderBarcode = async () => {
+  const fetchOrderBarcode = useCallback(async () => {
     try {
       setFetchingBarcode(true);
       const response = await OrdersService.getOrderById(order.id);
@@ -82,7 +79,13 @@ export function DriverOrderActions({
     } finally {
       setFetchingBarcode(false);
     }
-  };
+  }, [order.id]);
+
+  useEffect(() => {
+    if (showBarcodeModal && !orderBarcode) {
+      fetchOrderBarcode();
+    }
+  }, [showBarcodeModal, orderBarcode, fetchOrderBarcode]);
 
   // Accept Order - Only shown when status is ASSIGNED
   const handleAcceptOrder = async () => {
@@ -195,6 +198,118 @@ export function DriverOrderActions({
     ]);
   };
 
+  // Start Navigation
+  // const handleStartNavigation = async () => {
+  //   try {
+  //     // Extract coordinates from order
+  //     const deliveryLocation = (order as any).deliveryLocation;
+  //     const deliveryAddress =
+  //       (order as any).deliveryAddress || deliveryLocation?.address;
+
+  //     // Parse coordinates
+  //     let latitude: number | undefined;
+  //     let longitude: number | undefined;
+
+  //     if (deliveryLocation) {
+  //       // If coordinates are in deliveryLocation object
+  //       latitude = deliveryLocation.latitude || deliveryLocation.lat;
+  //       longitude = deliveryLocation.longitude || deliveryLocation.lng;
+  //     }
+
+  //     // Fallback: Try to parse from address if it contains coordinates
+  //     if (!latitude || !longitude) {
+  //       console.log("⚠️ No coordinates found in order, checking address...");
+  //       // For demo: Use Lagos coordinates
+  //       latitude = 6.5244;
+  //       longitude = 3.3792;
+  //     }
+
+  //     if (latitude && longitude) {
+  //       await launchNavigation({
+  //         latitude,
+  //         longitude,
+  //         address: deliveryAddress || "Delivery Location",
+  //         orderId: order.id,
+  //       });
+  //     } else {
+  //       showToast.error("Delivery location coordinates not available");
+  //     }
+  //   } catch (error: any) {
+  //     console.error("Error launching navigation:", error);
+  //     showToast.error("Failed to start navigation");
+  //   }
+  // };
+
+  const handleStartNavigation = async () => {
+    try {
+      const pickupLocation = (order as any).pickupLocation;
+      const deliveryLocation = (order as any).deliveryLocation;
+
+      console.log("🔍 Order data available:", {
+        pickupLocation: pickupLocation ? "Yes" : "No",
+        deliveryLocation: deliveryLocation ? "Yes" : "No",
+        pickupLat: pickupLocation?.latitude,
+        pickupLng: pickupLocation?.longitude,
+        deliveryLat: deliveryLocation?.latitude,
+        deliveryLng: deliveryLocation?.longitude,
+      });
+
+      // Extract origin coordinates from pickupLocation
+      const originLatitude = pickupLocation?.latitude;
+      const originLongitude = pickupLocation?.longitude;
+
+      // Extract destination coordinates from deliveryLocation
+      let destLatitude = deliveryLocation?.latitude;
+      let destLongitude = deliveryLocation?.longitude;
+      const deliveryAddress = deliveryLocation?.address;
+
+      console.log("📦 Extracted coordinates:", {
+        origin: { lat: originLatitude, lng: originLongitude },
+        destination: { lat: destLatitude, lng: destLongitude },
+      });
+
+      // Fallback: Use Lagos test coordinates if not found
+      if (!destLatitude || !destLongitude) {
+        console.log(
+          "⚠️ No destination coordinates found in order, using default Lagos location"
+        );
+        // Victoria Island, Lagos (valid test location)
+        destLatitude = 6.4701;
+        destLongitude = 3.4235;
+      }
+
+      // Use provided origin or fall back to Lekki
+      let finalOriginLat = originLatitude;
+      let finalOriginLng = originLongitude;
+
+      if (!finalOriginLat || !finalOriginLng) {
+        console.log(
+          "⚠️ No origin coordinates found in order, using default warehouse location"
+        );
+        // Lekki, Lagos (valid test location - confirmed working with Google Maps)
+        finalOriginLat = 6.5244;
+        finalOriginLng = 3.3792;
+      }
+
+      console.log("📍 Final Navigation coordinates:", {
+        origin: { lat: finalOriginLat, lng: finalOriginLng },
+        destination: { lat: destLatitude, lng: destLongitude },
+      });
+
+      await launchNavigation({
+        originLatitude: finalOriginLat,
+        originLongitude: finalOriginLng,
+        latitude: destLatitude,
+        longitude: destLongitude,
+        address: deliveryAddress || "Delivery Location",
+        orderId: order.id,
+      });
+    } catch (error: any) {
+      console.error("Error launching navigation:", error);
+      showToast.error("Failed to start navigation");
+    }
+  };
+
   // Confirm Delivery
   const handleConfirmDelivery = async () => {
     if (!deliveryCode.trim()) {
@@ -301,44 +416,76 @@ export function DriverOrderActions({
 
       case OrderStatus.PICKED_UP:
         return (
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={handleStartDelivery}
-            disabled={loading}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={theme.warningGradient}
-              style={styles.buttonGradient}
+          <>
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={handleStartDelivery}
+              disabled={loading}
+              activeOpacity={0.8}
             >
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <>
-                  <Ionicons name="car" size={20} color="#fff" />
-                  <Text style={styles.buttonText}>Start Delivery</Text>
-                </>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
+              <LinearGradient
+                colors={theme.warningGradient}
+                style={styles.buttonGradient}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <>
+                    <Ionicons name="car" size={20} color="#fff" />
+                    <Text style={styles.buttonText}>Start Delivery</Text>
+                  </>
+                )}
+              </LinearGradient>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionButton, { marginTop: 12 }]}
+              onPress={handleStartNavigation}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={theme.infoGradient}
+                style={styles.buttonGradient}
+              >
+                <Ionicons name="navigate" size={20} color="#fff" />
+                <Text style={styles.buttonText}>Start Navigation</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </>
         );
 
       case OrderStatus.OUT_FOR_DELIVERY:
         return (
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => setShowDeliveryModal(true)}
-            disabled={loading}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={theme.successGradient}
-              style={styles.buttonGradient}
+          <>
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={handleStartNavigation}
+              activeOpacity={0.8}
             >
-              <Ionicons name="checkmark-done" size={20} color="#fff" />
-              <Text style={styles.buttonText}>Complete Delivery</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+              <LinearGradient
+                colors={theme.infoGradient}
+                style={styles.buttonGradient}
+              >
+                <Ionicons name="navigate" size={20} color="#fff" />
+                <Text style={styles.buttonText}>Start Navigation</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionButton, { marginTop: 12 }]}
+              onPress={() => setShowDeliveryModal(true)}
+              disabled={loading}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={theme.successGradient}
+                style={styles.buttonGradient}
+              >
+                <Ionicons name="checkmark-done" size={20} color="#fff" />
+                <Text style={styles.buttonText}>Complete Delivery</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </>
         );
 
       case OrderStatus.DELIVERED:

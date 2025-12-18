@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { Order, OrdersService } from "@/src/services";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, AppStateStatus } from "react-native";
-import { OrdersService, Order } from "@/src/services";
 
 interface UseOrderPollingOptions {
   enabled?: boolean;
   interval?: number; // milliseconds
   onOrdersUpdate?: (orders: Order[]) => void;
   onError?: (error: Error) => void;
+  isAuthenticated?: boolean; // Only poll if authenticated
 }
 
 /**
  * Hook to poll for order updates in real-time
- * Automatically pauses when app is in background
+ * Automatically pauses when app is in background or user is not authenticated
  */
 export function useOrderPolling(
   fetchFunction: () => Promise<any>,
@@ -22,6 +23,7 @@ export function useOrderPolling(
     interval = 30000, // 30 seconds default
     onOrdersUpdate,
     onError,
+    isAuthenticated = true,
   } = options;
 
   const [isPolling, setIsPolling] = useState(false);
@@ -30,7 +32,8 @@ export function useOrderPolling(
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
   const poll = useCallback(async () => {
-    if (!enabled) return;
+    // Don't poll if disabled or not authenticated
+    if (!enabled || !isAuthenticated) return;
 
     try {
       setIsPolling(true);
@@ -44,14 +47,20 @@ export function useOrderPolling(
         setLastUpdate(new Date());
       }
     } catch (error: any) {
-      console.error("Polling error:", error);
+      // Only log non-401 errors
+      if (error.response?.status !== 401) {
+        console.error("Polling error:", error);
+      }
       onError?.(error);
     } finally {
       setIsPolling(false);
     }
-  }, [enabled, fetchFunction, onOrdersUpdate, onError]);
+  }, [enabled, isAuthenticated, fetchFunction, onOrdersUpdate, onError]);
 
   const startPolling = useCallback(() => {
+    // Don't start if not authenticated
+    if (!isAuthenticated) return;
+
     if (intervalRef.current) return; // Already polling
 
     // Poll immediately
@@ -59,11 +68,11 @@ export function useOrderPolling(
 
     // Then poll at intervals
     intervalRef.current = setInterval(() => {
-      if (appStateRef.current === "active") {
+      if (appStateRef.current === "active" && isAuthenticated) {
         poll();
       }
     }, interval);
-  }, [interval, poll]);
+  }, [interval, poll, isAuthenticated]);
 
   const stopPolling = useCallback(() => {
     if (intervalRef.current) {
@@ -77,8 +86,8 @@ export function useOrderPolling(
     const subscription = AppState.addEventListener("change", (nextAppState) => {
       appStateRef.current = nextAppState;
 
-      if (nextAppState === "active" && enabled) {
-        // App came to foreground - refresh immediately
+      if (nextAppState === "active" && enabled && isAuthenticated) {
+        // App came to foreground and user is authenticated - refresh immediately
         poll();
         if (!intervalRef.current) {
           startPolling();
@@ -92,11 +101,11 @@ export function useOrderPolling(
     return () => {
       subscription.remove();
     };
-  }, [enabled, poll, startPolling, stopPolling]);
+  }, [enabled, isAuthenticated, poll, startPolling, stopPolling]);
 
-  // Start/stop polling based on enabled state
+  // Start/stop polling based on enabled and authentication state
   useEffect(() => {
-    if (enabled && appStateRef.current === "active") {
+    if (enabled && isAuthenticated && appStateRef.current === "active") {
       startPolling();
     } else {
       stopPolling();
@@ -105,7 +114,7 @@ export function useOrderPolling(
     return () => {
       stopPolling();
     };
-  }, [enabled, startPolling, stopPolling]);
+  }, [enabled, isAuthenticated, startPolling, stopPolling]);
 
   return {
     isPolling,
@@ -122,7 +131,8 @@ export function useOrderPolling(
  */
 export function useCompanyOrdersPolling(
   onOrdersUpdate?: (orders: Order[]) => void,
-  enabled = true
+  enabled = true,
+  isAuthenticated = true
 ) {
   return useOrderPolling(
     () => OrdersService.getMyOrders({ page: 1, limit: 50 }),
@@ -131,6 +141,7 @@ export function useCompanyOrdersPolling(
       interval: 30000, // 30 seconds
       onOrdersUpdate,
       onError: (error) => console.error("Orders polling error:", error),
+      isAuthenticated,
     }
   );
 }
@@ -140,7 +151,8 @@ export function useCompanyOrdersPolling(
  */
 export function useDriverDeliveriesPolling(
   onOrdersUpdate?: (orders: Order[]) => void,
-  enabled = true
+  enabled = true,
+  isAuthenticated = true
 ) {
   return useOrderPolling(
     () => OrdersService.getDriverDeliveries({ page: 1, limit: 50 }),
@@ -150,6 +162,7 @@ export function useDriverDeliveriesPolling(
       onOrdersUpdate,
       onError: (error) =>
         console.error("Driver deliveries polling error:", error),
+      isAuthenticated,
     }
   );
 }
@@ -159,7 +172,8 @@ export function useDriverDeliveriesPolling(
  */
 export function useMarketplaceOrdersPolling(
   onOrdersUpdate?: (orders: Order[]) => void,
-  enabled = true
+  enabled = true,
+  isAuthenticated = true
 ) {
   return useOrderPolling(
     () => OrdersService.getMarketplaceOrders({ page: 1, limit: 50 }),
@@ -169,6 +183,7 @@ export function useMarketplaceOrdersPolling(
       onOrdersUpdate,
       onError: (error) =>
         console.error("Marketplace orders polling error:", error),
+      isAuthenticated,
     }
   );
 }

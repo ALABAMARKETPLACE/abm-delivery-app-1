@@ -117,7 +117,32 @@ export class NetworkStatusService extends SimpleEventEmitter {
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
-        // Try multiple endpoints for better reliability
+        // First, try to reach our backend API (most important)
+        try {
+          const apiClient = require("./api-client").default;
+          const backendTest = await Promise.race([
+            fetch(apiClient.getBaseURL().replace("/api/v1", "/health"), {
+              method: "HEAD",
+              signal: controller.signal as any,
+            }),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Backend timeout")), 3000)
+            ),
+          ]);
+
+          if (backendTest && (backendTest as any).status < 500) {
+            clearTimeout(timeoutId);
+            console.log("✅ Backend is reachable");
+            return true;
+          }
+        } catch (backendError) {
+          console.warn(
+            "⚠️ Backend not reachable, trying public endpoints:",
+            backendError.message
+          );
+        }
+
+        // Fallback: Try multiple public endpoints for general internet connectivity
         const endpoints = [
           "https://www.google.com/favicon.ico",
           "https://www.cloudflare.com/favicon.ico",

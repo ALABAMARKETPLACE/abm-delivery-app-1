@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -23,7 +23,6 @@ import { InvitationsScreen } from "@/screens/driver/InvitationsScreen";
 // Store
 import { useAuthStore } from "@/src/store";
 import ApiClient from "@/src/services/api-client";
-import { useEffect } from "react";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -169,6 +168,7 @@ function DriverTabNavigator() {
 }
 
 // Root Navigator
+function RootNavigator() {
   const { isAuthenticated, user, logout } = useAuthStore();
 
   // Wire up logout callback to ApiClient

@@ -1,31 +1,33 @@
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { ThemedText } from "@/components/themed-text";
+import AnimatedCard from "@/components/ui/AnimatedCard";
+import { Colors } from "@/constants/theme";
+import { Order, OrdersService } from "@/src/services";
+import { useAuthStore } from "@/store";
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  View,
-  StyleSheet,
-  FlatList,
-  RefreshControl,
   ActivityIndicator,
   Animated,
   Easing,
-  useColorScheme,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Text,
+  useColorScheme,
+  View,
 } from "react-native";
-import { ThemedText } from "@/components/themed-text";
-import { ScreenHeader } from "@/components/ScreenHeader";
-import { useState, useEffect, useCallback, useRef } from "react";
-import { OrdersService, Order } from "@/src/services";
-import AnimatedCard from "@/components/ui/AnimatedCard";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
-import { useNavigation } from "@react-navigation/native";
 
 type OrderTab = "all" | "pending" | "in_transit" | "delivered";
 
 export default function OrdersScreen() {
   const navigation = useNavigation();
   const colorScheme = useColorScheme();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [orders, setOrders] = useState<Order[]>([]);
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,6 +55,12 @@ export default function OrdersScreen() {
   };
 
   const fetchOrders = async () => {
+    // Only fetch if authenticated
+    if (!isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const response = await OrdersService.getMyOrders({
@@ -101,7 +109,7 @@ export default function OrdersScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, [fadeAnim, slideAnim, scaleAnim]);
+  }, [fadeAnim, slideAnim, scaleAnim, isAuthenticated]);
 
   // Filter orders based on active tab and search
   useEffect(() => {

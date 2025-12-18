@@ -300,7 +300,7 @@ export default function OrderHistoryScreen() {
         colors={
           isDark
             ? ["#1a1a2e", "#16213e", "#0f172a"]
-            : ["#FFFFFF", "#FFF5F0", "#FFE8DC"]
+            : ["#FFFFFF", "#FFF5F0", "#FFE8DC", "#FFDAC8"]
         }
         style={StyleSheet.absoluteFill}
       />

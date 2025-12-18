@@ -1,36 +1,76 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import AlabaLogo from "@/components/AlabaLogo";
+import { useAuth } from "@/hooks/useAuth";
+import { LoginCredentials, loginSchema } from "@/lib/schemas";
+import { AuthService } from "@/src/services/auth.service";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
-  View,
+  ActivityIndicator,
+  Alert,
+  Animated,
+  Dimensions,
+  Easing,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Animated,
-  Dimensions,
-  Platform,
+  useColorScheme,
+  View,
 } from "react-native";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
-import { useAuth } from "@/hooks/useAuth";
-import { loginSchema, LoginCredentials } from "@/lib/schemas";
-import { useRouter } from "expo-router";
-import { Colors } from "@/constants/theme";
 
 const { width } = Dimensions.get("window");
 
 export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<string | null>(null);
   const { login, loginWithGoogle, loading } = useAuth();
   const router = useRouter();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
 
+  // Animation refs
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
+  const logoScale = useRef(new Animated.Value(0.9)).current;
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  // Theme colors
+  const theme = {
+    // Add a visible orange accent to all backgrounds
+    bgGradient: isDark
+      ? (["#1a1a2e", "#FF8C42", "#16213e", "#0f172a"] as readonly [
+          string,
+          string,
+          string,
+          string,
+        ])
+      : (["#FFFFFF", "#FFDAC8", "#FF8C42", "#F9FAFB", "#F3F4F6"] as readonly [
+          string,
+          string,
+          string,
+          string,
+          string,
+        ]),
+    primary: isDark ? "#FFB380" : "#FF8C42",
+    primaryDark: isDark ? "#FFC299" : "#FF6B35",
+    cardBg: isDark ? "#1e293b" : "#fff8f0",
+    text: isDark ? "#e5e7eb" : "#1f2937",
+    subtext: isDark ? "#94a3b8" : "#6b7280",
+    inputBg: isDark ? "#0f1729" : "#f8f9ff",
+    inputBorder: isDark ? "#374151" : "#e0e4f5",
+    iconColor: isDark ? "#9ca3af" : "#6b7280",
+    accent: "#FF8C42",
+  };
 
   const {
     control,
@@ -41,48 +81,171 @@ export default function LoginScreen() {
     defaultValues: { email: "", password: "" },
   });
 
+  // Entrance animations
   useEffect(() => {
+    // Load saved credentials if remember me was checked
+    const loadSavedCredentials = async () => {
+      try {
+        const savedEmail = await AsyncStorage.getItem("rememberedEmail");
+        const savedRememberMe = await AsyncStorage.getItem("rememberMe");
+
+        if (savedRememberMe === "true" && savedEmail) {
+          setRememberMe(true);
+          // Pre-fill email field
+          control._formValues.email = savedEmail;
+        }
+      } catch (error) {
+        console.error("Error loading saved credentials:", error);
+      }
+    };
+
+    loadSavedCredentials();
+
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 800,
+        duration: 600,
         useNativeDriver: true,
+        easing: Easing.out(Easing.ease),
       }),
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 800,
+        duration: 500,
+        useNativeDriver: true,
+        easing: Easing.out(Easing.cubic),
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 8,
+        tension: 40,
         useNativeDriver: true,
       }),
     ]).start();
-  }, [fadeAnim, slideAnim]);
 
-  const handleFocus = (field: string) => setFocusedField(field);
-  const handleBlur = () => setFocusedField(null);
+    // Button pulse animation
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.03,
+          duration: 1500,
+          useNativeDriver: true,
+          easing: Easing.inOut(Easing.ease),
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1500,
+          useNativeDriver: true,
+          easing: Easing.inOut(Easing.ease),
+        }),
+      ])
+    ).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSubmit = useCallback(
     async (data: LoginCredentials) => {
+      console.log("🔐 Form submitted with:", {
+        email: data.email,
+        passwordLength: data.password?.length,
+      });
+
+      try {
+        // Handle remember me
+        if (rememberMe) {
+          await AsyncStorage.setItem("rememberedEmail", data.email);
+          await AsyncStorage.setItem("rememberMe", "true");
+        } else {
+          await AsyncStorage.removeItem("rememberedEmail");
+          await AsyncStorage.removeItem("rememberMe");
+        }
+      } catch (error) {
+        console.error("Error saving remember me preference:", error);
+      }
+
       const result = await login(data);
       if (result.success) {
-        const userRole = result.data?.user?.role;
         setTimeout(() => {
-          if (userRole === "delivery_company" || userRole === "company") {
-            router.replace("/company-dashboard");
-          } else if (userRole === "driver") {
-            router.replace("/driver-dashboard");
-          } else {
-            router.replace("/(drawer)");
-          }
+          router.replace("/(drawer)");
         }, 500);
       } else {
         Alert.alert("Login Failed", result.error || "Invalid credentials");
       }
     },
-    [login, router]
+    [login, router, rememberMe]
   );
 
-  const handleGoogleSignIn = async () => {
+  const handleForgotPassword = useCallback(() => {
+    // Use a more compatible approach for React Native
+    const emailInput = control._formValues.email || "";
+
+    Alert.alert(
+      "Reset Password",
+      "Enter your email address to receive password reset instructions.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Continue",
+          onPress: () => {
+            // Show input dialog (iOS) or use the pre-filled email
+            if (Platform.OS === "ios") {
+              Alert.prompt(
+                "Enter Email",
+                "We'll send you a password reset link",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Send Link",
+                    onPress: async (email?: string) => {
+                      await sendPasswordResetEmail(email || emailInput);
+                    },
+                  },
+                ],
+                "plain-text",
+                emailInput
+              );
+            } else {
+              // For Android, use the email from the form
+              sendPasswordResetEmail(emailInput);
+            }
+          },
+        },
+      ]
+    );
+  }, [control._formValues.email]);
+
+  const sendPasswordResetEmail = async (email: string) => {
+    if (!email || !email.includes("@")) {
+      Alert.alert("Error", "Please enter a valid email address");
+      return;
+    }
+
+    try {
+      const response = await AuthService.forgotPassword(email);
+
+      if (response.success) {
+        Alert.alert(
+          "Success",
+          "Password reset link has been sent to your email. Please check your inbox."
+        );
+      } else {
+        Alert.alert(
+          "Error",
+          response.message || "Failed to send reset link. Please try again."
+        );
+      }
+    } catch {
+      Alert.alert(
+        "Error",
+        "Unable to process your request. Please check your connection and try again."
+      );
+    }
+  };
+
+  const handleGoogleSignIn = useCallback(async () => {
+    setSocialLoading("google");
     try {
       const result = await loginWithGoogle();
+
       if (result.success) {
         const userRole = result.data?.user?.role;
         setTimeout(() => {
@@ -101,14 +264,36 @@ export default function LoginScreen() {
         );
       }
     } catch {
-      Alert.alert("Error", "Failed to sign in with Google");
+      Alert.alert("Error", "Failed to sign in with Google. Please try again.");
+    } finally {
+      setSocialLoading(null);
     }
-  };
+  }, [loginWithGoogle, router]);
+
+  const handleSocialLogin = useCallback(
+    async (provider: "google" | "facebook") => {
+      if (provider === "google") {
+        return handleGoogleSignIn();
+      }
+
+      // Facebook login not implemented yet
+      setSocialLoading(provider);
+      try {
+        Alert.alert(
+          "Coming Soon",
+          "Facebook sign-in will be available in a future update."
+        );
+      } finally {
+        setSocialLoading(null);
+      }
+    },
+    [handleGoogleSignIn]
+  );
 
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[Colors.primary, Colors.primaryDark, "#9C27B0"]}
+        colors={theme.bgGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -117,53 +302,99 @@ export default function LoginScreen() {
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          <View style={styles.scrollContent}>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Animated Logo */}
+            <Animated.View
+              style={[
+                styles.logoContainer,
+                {
+                  opacity: fadeAnim,
+                  transform: [{ scale: logoScale }],
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.logoCircle,
+                  {
+                    backgroundColor: theme.cardBg,
+                    shadowColor: theme.primary,
+                  },
+                ]}
+              >
+                <AlabaLogo size={56} />
+              </View>
+            </Animated.View>
+
+            {/* Animated Card */}
             <Animated.View
               style={[
                 styles.card,
                 {
+                  backgroundColor: theme.cardBg,
                   opacity: fadeAnim,
                   transform: [{ translateY: slideAnim }],
                 },
               ]}
             >
-              <Text style={styles.title}>Welcome Back</Text>
-              <Text style={styles.subtitle}>Sign in to continue</Text>
+              <Text style={[styles.title, { color: theme.text }]}>
+                Welcome Back
+              </Text>
+              <Text style={[styles.subtitle, { color: theme.subtext }]}>
+                Sign in to continue your journey
+              </Text>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Email</Text>
+                <Text style={[styles.label, { color: theme.text }]}>
+                  Email Address
+                </Text>
                 <Controller
                   control={control}
                   name="email"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <>
+                  render={({ field: { onChange, value, onBlur } }) => (
+                    <View>
                       <View
                         style={[
                           styles.inputContainer,
-                          focusedField === "email" && styles.inputFocused,
+                          {
+                            backgroundColor: theme.inputBg,
+                            borderColor:
+                              focusedField === "email"
+                                ? theme.primary
+                                : theme.inputBorder,
+                            borderWidth: focusedField === "email" ? 2 : 1,
+                          },
+                          errors.email && styles.inputError,
                         ]}
                       >
                         <Ionicons
-                          name="mail-outline"
+                          name="mail"
                           size={20}
                           color={
-                            focusedField === "email" ? Colors.primary : "#666"
+                            focusedField === "email"
+                              ? theme.primary
+                              : theme.iconColor
                           }
                         />
                         <TextInput
-                          style={styles.input}
-                          placeholder="Enter your email"
-                          placeholderTextColor="#999"
+                          style={[styles.input, { color: theme.text }]}
+                          placeholder="your@email.com"
+                          placeholderTextColor={theme.subtext}
                           value={value}
                           onChangeText={onChange}
-                          onFocus={() => handleFocus("email")}
+                          onFocus={() => setFocusedField("email")}
                           onBlur={() => {
-                            handleBlur();
+                            setFocusedField(null);
                             onBlur();
                           }}
                           keyboardType="email-address"
                           autoCapitalize="none"
                           editable={!loading}
+                          returnKeyType="next"
                         />
                       </View>
                       {errors.email && (
@@ -171,46 +402,57 @@ export default function LoginScreen() {
                           {errors.email.message}
                         </Text>
                       )}
-                    </>
+                    </View>
                   )}
                 />
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Password</Text>
+                <Text style={[styles.label, { color: theme.text }]}>
+                  Password
+                </Text>
                 <Controller
                   control={control}
                   name="password"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <>
+                  render={({ field: { onChange, value, onBlur } }) => (
+                    <View>
                       <View
                         style={[
                           styles.inputContainer,
-                          focusedField === "password" && styles.inputFocused,
+                          {
+                            backgroundColor: theme.inputBg,
+                            borderColor:
+                              focusedField === "password"
+                                ? theme.primary
+                                : theme.inputBorder,
+                            borderWidth: focusedField === "password" ? 2 : 1,
+                          },
+                          errors.password && styles.inputError,
                         ]}
                       >
                         <Ionicons
-                          name="lock-closed-outline"
+                          name="lock-closed"
                           size={20}
                           color={
                             focusedField === "password"
-                              ? Colors.primary
-                              : "#666"
+                              ? theme.primary
+                              : theme.iconColor
                           }
                         />
                         <TextInput
-                          style={styles.input}
+                          style={[styles.input, { color: theme.text }]}
                           placeholder="Enter your password"
-                          placeholderTextColor="#999"
+                          placeholderTextColor={theme.subtext}
                           value={value}
                           onChangeText={onChange}
-                          onFocus={() => handleFocus("password")}
+                          onFocus={() => setFocusedField("password")}
                           onBlur={() => {
-                            handleBlur();
+                            setFocusedField(null);
                             onBlur();
                           }}
                           secureTextEntry={!showPassword}
                           editable={!loading}
+                          returnKeyType="done"
                         />
                         <TouchableOpacity
                           onPress={() => setShowPassword(!showPassword)}
@@ -219,7 +461,7 @@ export default function LoginScreen() {
                           <Ionicons
                             name={showPassword ? "eye-off" : "eye"}
                             size={20}
-                            color="#666"
+                            color={theme.iconColor}
                           />
                         </TouchableOpacity>
                       </View>
@@ -228,60 +470,190 @@ export default function LoginScreen() {
                           {errors.password.message}
                         </Text>
                       )}
-                    </>
+                    </View>
                   )}
                 />
               </View>
 
-              <TouchableOpacity
-                style={[styles.button, loading && styles.buttonDisabled]}
-                onPress={handleSubmit(onSubmit)}
-                disabled={loading}
-              >
-                <LinearGradient
-                  colors={[Colors.primary, Colors.primaryDark]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.buttonGradient}
+              {/* Remember Me & Forgot Password */}
+              <View style={styles.rememberForgotContainer}>
+                <TouchableOpacity
+                  style={styles.rememberMeContainer}
+                  onPress={() => setRememberMe(!rememberMe)}
+                  activeOpacity={0.7}
                 >
-                  {loading ? (
-                    <ActivityIndicator color="#fff" size="small" />
-                  ) : (
-                    <>
-                      <Ionicons name="log-in" size={20} color="#fff" />
-                      <Text style={styles.buttonText}>Sign In</Text>
-                    </>
-                  )}
-                </LinearGradient>
-              </TouchableOpacity>
+                  <View
+                    style={[
+                      styles.checkbox,
+                      {
+                        borderColor: rememberMe
+                          ? theme.primary
+                          : theme.inputBorder,
+                        backgroundColor: rememberMe
+                          ? theme.primary
+                          : "transparent",
+                      },
+                    ]}
+                  >
+                    {rememberMe && (
+                      <Ionicons name="checkmark" size={16} color="#fff" />
+                    )}
+                  </View>
+                  <Text style={[styles.rememberMeText, { color: theme.text }]}>
+                    Remember me
+                  </Text>
+                </TouchableOpacity>
 
-              <View style={styles.dividerContainer}>
-                <View style={styles.divider} />
-                <Text style={styles.dividerText}>OR</Text>
-                <View style={styles.divider} />
-              </View>
-
-              <TouchableOpacity
-                style={styles.googleButton}
-                onPress={handleGoogleSignIn}
-                disabled={loading}
-              >
-                <Ionicons name="logo-google" size={20} color="#DB4437" />
-                <Text style={styles.googleButtonText}>
-                  Continue with Google
-                </Text>
-              </TouchableOpacity>
-
-              <View style={styles.signupLink}>
-                <Text style={styles.signupText}>
-                  Don&apos;t have an account?{" "}
-                </Text>
-                <TouchableOpacity onPress={() => router.push("/signup")}>
-                  <Text style={styles.signupLinkText}>Sign Up</Text>
+                <TouchableOpacity
+                  onPress={handleForgotPassword}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.forgotPasswordText,
+                      { color: theme.primary },
+                    ]}
+                  >
+                    Forgot Password?
+                  </Text>
                 </TouchableOpacity>
               </View>
+
+              <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+                <TouchableOpacity
+                  style={[styles.button, loading && styles.buttonDisabled]}
+                  onPress={handleSubmit(onSubmit)}
+                  disabled={loading}
+                  activeOpacity={0.8}
+                >
+                  <LinearGradient
+                    colors={
+                      [theme.primary, theme.primaryDark] as readonly [
+                        string,
+                        string,
+                      ]
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.buttonGradient}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="#fff" size="small" />
+                    ) : (
+                      <>
+                        <Ionicons name="log-in" size={20} color="#fff" />
+                        <Text style={styles.buttonText}>Sign In</Text>
+                      </>
+                    )}
+                  </LinearGradient>
+                </TouchableOpacity>
+              </Animated.View>
+
+              {/* Social Login Divider */}
+              <View style={styles.dividerContainer}>
+                <View
+                  style={[
+                    styles.divider,
+                    { backgroundColor: theme.inputBorder },
+                  ]}
+                />
+                <Text style={[styles.dividerText, { color: theme.subtext }]}>
+                  Or continue with
+                </Text>
+                <View
+                  style={[
+                    styles.divider,
+                    { backgroundColor: theme.inputBorder },
+                  ]}
+                />
+              </View>
+
+              {/* Social Login Buttons */}
+              <View style={styles.socialButtonsContainer}>
+                <TouchableOpacity
+                  style={[
+                    styles.socialButton,
+                    {
+                      backgroundColor: theme.inputBg,
+                      borderColor: theme.inputBorder,
+                    },
+                    socialLoading === "google" && styles.buttonDisabled,
+                  ]}
+                  onPress={() => handleSocialLogin("google")}
+                  disabled={socialLoading !== null || loading}
+                  activeOpacity={0.7}
+                >
+                  {socialLoading === "google" ? (
+                    <ActivityIndicator size="small" color="#DB4437" />
+                  ) : (
+                    <>
+                      <Ionicons name="logo-google" size={24} color="#DB4437" />
+                      <Text
+                        style={[styles.socialButtonText, { color: theme.text }]}
+                      >
+                        Google
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.socialButton,
+                    {
+                      backgroundColor: theme.inputBg,
+                      borderColor: theme.inputBorder,
+                    },
+                    socialLoading === "facebook" && styles.buttonDisabled,
+                  ]}
+                  onPress={() => handleSocialLogin("facebook")}
+                  disabled={socialLoading !== null || loading}
+                  activeOpacity={0.7}
+                >
+                  {socialLoading === "facebook" ? (
+                    <ActivityIndicator size="small" color="#1877F2" />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="logo-facebook"
+                        size={24}
+                        color="#1877F2"
+                      />
+                      <Text
+                        style={[styles.socialButtonText, { color: theme.text }]}
+                      >
+                        Facebook
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.signupLink}>
+                <Text style={[styles.signupText, { color: theme.subtext }]}>
+                  {`Don't have an account?`}{" "}
+                </Text>
+                <TouchableOpacity onPress={() => router.push("/signup")}>
+                  <Text
+                    style={[styles.signupLinkText, { color: theme.primary }]}
+                  >
+                    Sign Up
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Debug Link - Remove in production */}
+              <TouchableOpacity
+                style={styles.debugLink}
+                onPress={() => router.push("/debug-env")}
+              >
+                <Ionicons name="bug" size={14} color={theme.subtext} />
+                <Text style={[styles.debugText, { color: theme.subtext }]}>
+                  Connection Debug
+                </Text>
+              </TouchableOpacity>
             </Animated.View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </LinearGradient>
     </View>
@@ -294,134 +666,216 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: width > 600 ? "20%" : 20,
+    paddingHorizontal: width > 600 ? "20%" : 24,
     paddingVertical: 40,
   },
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: 40,
+  },
+  logoCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+    overflow: "hidden",
+  },
+  logoImage: {
+    width: 60,
+    height: 60,
+  },
   card: {
-    backgroundColor: "rgba(255, 255, 255, 0.98)",
-    borderRadius: 24,
+    borderRadius: 28,
     padding: width > 600 ? 40 : 28,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 10,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
   },
   title: {
-    fontSize: width > 600 ? 32 : 28,
-    fontWeight: "bold",
+    fontSize: width > 600 ? 34 : 30,
+    fontWeight: "800",
     textAlign: "center",
     marginBottom: 8,
-    color: "#1a1a1a",
+    letterSpacing: 0.5,
   },
   subtitle: {
     fontSize: width > 600 ? 16 : 15,
     textAlign: "center",
-    color: "#666",
     marginBottom: 32,
+    fontWeight: "500",
+    letterSpacing: 0.3,
   },
   inputGroup: {
     marginBottom: 20,
   },
   label: {
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "700",
     marginBottom: 10,
-    color: "#1a1a1a",
+    letterSpacing: 0.3,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#e0e0e0",
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     height: 56,
-    backgroundColor: "#fafafa",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  inputFocused: {
-    borderColor: Colors.primary,
-    backgroundColor: "#fff",
+  inputError: {
+    borderColor: "#ef4444",
+    borderWidth: 2,
   },
   input: {
     flex: 1,
-    fontSize: 16,
     marginLeft: 12,
-    color: "#1a1a1a",
+    fontSize: 15,
+    fontWeight: "500",
   },
   eyeIcon: {
     padding: 8,
   },
   errorText: {
-    fontSize: 13,
     color: "#ef4444",
+    fontSize: 12,
     marginTop: 6,
+    marginLeft: 4,
+    fontWeight: "600",
   },
   button: {
-    marginTop: 8,
-    borderRadius: 14,
+    marginTop: 28,
+    borderRadius: 16,
     overflow: "hidden",
+    height: 56,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonGradient: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 10,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
-  buttonGradient: {
+  buttonText: {
+    color: "#fff",
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  signupLink: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 28,
+  },
+  signupText: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  signupLinkText: {
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+  },
+  debugLink: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    height: 56,
+    marginTop: 12,
+    gap: 6,
+    opacity: 0.5,
+  },
+  debugText: {
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  rememberForgotContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  rememberMeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  rememberMeText: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  forgotPasswordText: {
+    fontSize: 14,
     fontWeight: "700",
+    letterSpacing: 0.3,
   },
   dividerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 24,
+    marginTop: 28,
     marginBottom: 20,
   },
   divider: {
     flex: 1,
     height: 1,
-    backgroundColor: "#e0e0e0",
   },
   dividerText: {
     fontSize: 13,
     fontWeight: "500",
     marginHorizontal: 16,
-    color: "#666",
+    letterSpacing: 0.2,
   },
-  googleButton: {
+  socialButtonsContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 8,
+  },
+  socialButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    height: 56,
+    height: 52,
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: "#e0e0e0",
-    backgroundColor: "#fff",
-    gap: 12,
+    borderWidth: 1,
+    gap: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  googleButtonText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#1a1a1a",
-  },
-  signupLink: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: 24,
-  },
-  signupText: {
-    fontSize: 15,
-    color: "#666",
-  },
-  signupLinkText: {
+  socialButtonText: {
     fontSize: 15,
     fontWeight: "700",
-    color: Colors.primary,
+    letterSpacing: 0.3,
   },
 });

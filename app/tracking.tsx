@@ -1,32 +1,33 @@
-import React, { useCallback, useEffect, useState, useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  Modal,
-  Animated,
-  Easing,
-  useColorScheme,
-} from "react-native";
-import { useRouter } from "expo-router";
-import { showToast } from "@/utils/toast";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import {
+  BorderRadius,
   Colors,
   FontSizes,
   FontWeights,
   Spacing,
-  BorderRadius,
 } from "@/constants/theme";
-import { OrdersService, Order, OrderStatus } from "@/src/services";
-import { useCompanyOrdersPolling } from "@/hooks/useOrderPolling";
 import { useAuth } from "@/hooks/useAuth";
+import { useCompanyOrdersPolling } from "@/hooks/useOrderPolling";
+import { Order, OrdersService, OrderStatus } from "@/src/services";
+import { useAuthStore } from "@/store";
+import { showToast } from "@/utils/toast";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Easing,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from "react-native";
 
 const ORDER_STATUSES = [
   { id: "pending", label: "Order placed", icon: "checkmark" },
@@ -45,6 +46,7 @@ const ORDER_STATUSES = [
 export default function TrackingScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const colorScheme = useColorScheme();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -101,13 +103,20 @@ export default function TrackingScreen() {
     });
   }, []);
 
-  // Real-time polling - only enable after initial load
+  // Real-time polling - only enable after initial load and when authenticated
   const { isPolling, lastUpdate } = useCompanyOrdersPolling(
     handleOrdersUpdate,
-    !loading && !isDriver // only enable for company users after initial load
+    !loading && !isDriver && isAuthenticated, // only enable for company users after initial load
+    isAuthenticated
   );
 
   const fetchOrders = useCallback(async () => {
+    // Don't fetch if not authenticated
+    if (!isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
     // Don't fetch if driver hasn't accepted invitation yet
     if (isDriver && !hasDriverProfile) {
       showToast.warning(
@@ -164,7 +173,7 @@ export default function TrackingScreen() {
     } finally {
       setLoading(false);
     }
-  }, [isDriver, hasDriverProfile, router, user?.role]);
+  }, [isDriver, hasDriverProfile, router, user?.role, isAuthenticated]);
 
   useEffect(() => {
     fetchOrders();

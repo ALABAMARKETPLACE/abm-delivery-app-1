@@ -322,32 +322,50 @@
 //   );
 // }
 
-import { useEffect, useRef, useState } from "react";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { AppState, AppStateStatus, View } from "react-native";
-import Toast from "react-native-toast-message";
-import "react-native-reanimated";
-import "react-native-gesture-handler";
-import * as SplashScreen from "expo-splash-screen";
 import Constants from "expo-constants";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useRef, useState } from "react";
+import { AppState, AppStateStatus, View } from "react-native";
+import "react-native-gesture-handler";
+import "react-native-reanimated";
+import Toast from "react-native-toast-message";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useAuthToken } from "@/hooks/useAuthToken";
-import { useAuth } from "@/hooks/useAuth";
-import { useNotificationStore } from "@/store/notifications.store";
-import { NotificationService } from "@/src/services/notifications.service";
-import { useOfflineMode } from "@/hooks/useOfflineMode";
 import { OfflineBanner } from "@/components/common/OfflineBanner";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthToken } from "@/hooks/useAuthToken";
+import { useOfflineMode } from "@/hooks/useOfflineMode";
 import GoogleAuthService from "@/src/services/google-auth.service";
+import { NotificationService } from "@/src/services/notifications.service";
+import { useNotificationStore } from "@/store/notifications.store";
 
 // Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
+
+// Handle keep-awake errors gracefully (from expo-keep-awake dependency)
+if (typeof Promise !== "undefined") {
+  Promise.prototype.catch = (function (originalCatch) {
+    return function (handler: any) {
+      return originalCatch.call(this, function (reason: any) {
+        if (
+          reason?.message?.includes("keep awake") ||
+          reason?.message?.includes("Unable to activate")
+        ) {
+          console.warn("⚠️ Keep awake error (ignoring):", reason?.message);
+          return undefined;
+        }
+        return handler(reason);
+      });
+    };
+  })(Promise.prototype.catch);
+}
 
 // Configure Google Sign-In
 // Get your Web Client ID from Google Cloud Console

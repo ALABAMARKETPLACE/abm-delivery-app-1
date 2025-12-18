@@ -1,15 +1,31 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios, {
   AxiosInstance,
-  InternalAxiosRequestConfig,
   AxiosRequestConfig,
+  InternalAxiosRequestConfig,
 } from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 
 // API Configuration
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL ||
-  process.env.EXPO_PUBLIC_API_BASE_URL ||
-  "http://192.168.43.85:3002/api/v1";
+// For Android emulator: use 10.0.2.2 to access host machine's localhost
+// For iOS simulator/physical device: use actual network IP
+const getApiBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
+  if (process.env.EXPO_PUBLIC_API_BASE_URL) {
+    return process.env.EXPO_PUBLIC_API_BASE_URL;
+  }
+
+  // Default: Use 10.0.2.2 for Android emulator, actual IP for others
+  const host = Platform.OS === "android" ? "10.0.2.2" : "192.168.43.85";
+  return `http://${host}:3002/api/v1`;
+};
+
+const API_BASE_URL = getApiBaseUrl();
+
+console.log(`🌐 API Base URL: ${API_BASE_URL} (Platform: ${Platform.OS})`);
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -365,7 +381,240 @@ class ApiClient {
       };
     }
   }
+
+  // Get base URL for external use
+  getBaseURL(): string {
+    return API_BASE_URL;
+  }
 }
 
 export const apiClient = new ApiClient();
 export type { ApiResponse };
+export default apiClient;
+
+// import AsyncStorage from "@react-native-async-storage/async-storage";
+// import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+
+// const API_BASE_URL = "http://192.168.43.85:3002/api/v1";
+
+// export interface ApiResponse<T = any> {
+//   success: boolean;
+//   data?: T;
+//   message?: string;
+//   statusCode?: number;
+//   error?: string;
+// }
+
+// class ApiClient {
+//   private client: AxiosInstance;
+
+//   constructor() {
+//     this.client = axios.create({
+//       baseURL: API_BASE_URL,
+//       timeout: 15000,
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//     });
+
+//     // Request interceptor - Use OLD backend token (exchanged token)
+//     this.client.interceptors.request.use(
+//       async (config) => {
+//         try {
+//           // Get OLD backend token (exchanged token)
+//           let token = await AsyncStorage.getItem("oldBackendToken");
+
+//           if (token) {
+//             config.headers.Authorization = `Bearer ${token}`;
+//             console.log("🔐 [API CLIENT] Using old backend token");
+//           } else {
+//             console.warn(
+//               "⚠️ [API CLIENT] No old backend token - will attempt exchange on 401"
+//             );
+//           }
+//         } catch (error) {
+//           console.error("❌ [API CLIENT] Error getting auth token:", error);
+//         }
+//         return config;
+//       },
+//       (error) => {
+//         console.error("❌ [API CLIENT] Request interceptor error:", error);
+//         return Promise.reject(error);
+//       }
+//     );
+
+//     // Response interceptor - Handle token refresh
+//     this.client.interceptors.response.use(
+//       (response) => {
+//         return response;
+//       },
+//       async (error) => {
+//         const originalRequest = error.config;
+
+//         // If error is 401 and we haven't retried yet
+//         if (error.response?.status === 401 && !originalRequest._retry) {
+//           originalRequest._retry = true;
+
+//           try {
+//             console.log("🔄 [API CLIENT] Token expired, attempting refresh...");
+
+//             const refreshToken = await AsyncStorage.getItem("refreshToken");
+
+//             if (!refreshToken) {
+//               console.error("❌ [API CLIENT] No refresh token available");
+//               // Clear storage and redirect to login
+//               await AsyncStorage.multiRemove([
+//                 "authToken",
+//                 "refreshToken",
+//                 "user",
+//               ]);
+//               throw new Error(
+//                 "No refresh token available. Please login again."
+//               );
+//             }
+
+//             // Call refresh endpoint
+//             const refreshResponse = await axios.post(
+//               `${API_BASE_URL}/auth/refresh`,
+//               { refreshToken }
+//             );
+
+//             if (refreshResponse.data?.accessToken) {
+//               const newAccessToken = refreshResponse.data.accessToken;
+//               await AsyncStorage.setItem("authToken", newAccessToken);
+
+//               console.log("✅ [API CLIENT] Token refreshed successfully");
+
+//               // Retry original request with new token
+//               originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+//               return this.client(originalRequest);
+//             }
+//           } catch (refreshError) {
+//             console.error(
+//               "❌ [API CLIENT] Token refresh failed:",
+//               refreshError
+//             );
+//             // Clear storage
+//             await AsyncStorage.multiRemove([
+//               "authToken",
+//               "refreshToken",
+//               "user",
+//             ]);
+//             throw new Error("Session expired. Please login again.");
+//           }
+//         }
+
+//         return Promise.reject(error);
+//       }
+//     );
+//   }
+
+//   async get<T = any>(
+//     url: string,
+//     config?: AxiosRequestConfig
+//   ): Promise<ApiResponse<T>> {
+//     try {
+//       const response: AxiosResponse<T> = await this.client.get(url, config);
+//       return {
+//         success: true,
+//         data: response.data,
+//         statusCode: response.status,
+//       };
+//     } catch (error: any) {
+//       console.error(`❌ [API CLIENT] GET ${url} failed:`, error.message);
+//       return this.handleError(error);
+//     }
+//   }
+
+//   async post<T = any>(
+//     url: string,
+//     data?: any,
+//     config?: AxiosRequestConfig
+//   ): Promise<ApiResponse<T>> {
+//     try {
+//       const response: AxiosResponse<T> = await this.client.post(
+//         url,
+//         data,
+//         config
+//       );
+//       return {
+//         success: true,
+//         data: response.data,
+//         statusCode: response.status,
+//       };
+//     } catch (error: any) {
+//       console.error(`❌ [API CLIENT] POST ${url} failed:`, error.message);
+//       return this.handleError(error);
+//     }
+//   }
+
+//   async put<T = any>(
+//     url: string,
+//     data?: any,
+//     config?: AxiosRequestConfig
+//   ): Promise<ApiResponse<T>> {
+//     try {
+//       const response: AxiosResponse<T> = await this.client.put(
+//         url,
+//         data,
+//         config
+//       );
+//       return {
+//         success: true,
+//         data: response.data,
+//         statusCode: response.status,
+//       };
+//     } catch (error: any) {
+//       console.error(`❌ [API CLIENT] PUT ${url} failed:`, error.message);
+//       return this.handleError(error);
+//     }
+//   }
+
+//   async delete<T = any>(
+//     url: string,
+//     config?: AxiosRequestConfig
+//   ): Promise<ApiResponse<T>> {
+//     try {
+//       const response: AxiosResponse<T> = await this.client.delete(url, config);
+//       return {
+//         success: true,
+//         data: response.data,
+//         statusCode: response.status,
+//       };
+//     } catch (error: any) {
+//       console.error(`❌ [API CLIENT] DELETE ${url} failed:`, error.message);
+//       return this.handleError(error);
+//     }
+//   }
+
+//   private handleError(error: any): ApiResponse {
+//     if (error.response) {
+//       // Server responded with error status
+//       return {
+//         success: false,
+//         message: error.response.data?.message || error.message,
+//         statusCode: error.response.status,
+//         error: error.response.data?.error || error.message,
+//       };
+//     } else if (error.request) {
+//       // Request made but no response
+//       return {
+//         success: false,
+//         message: "No response from server",
+//         statusCode: 0,
+//         error: "Network error or server is unreachable",
+//       };
+//     } else {
+//       // Error in request setup
+//       return {
+//         success: false,
+//         message: error.message || "Unknown error occurred",
+//         statusCode: 0,
+//         error: error.message,
+//       };
+//     }
+//   }
+// }
+
+// export const apiClient = new ApiClient();
+// export default apiClient;

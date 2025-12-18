@@ -1,31 +1,31 @@
+import AlabaLogo from "@/components/AlabaLogo";
+import { Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
 import { apiClient } from "@/src/api/clients";
 import { API } from "@/src/config/api";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  SafeAreaView,
-  TextInput,
-  Dimensions,
-  ScrollView,
-  Platform,
-  KeyboardAvoidingView,
   Animated,
+  Dimensions,
   Easing,
-  useColorScheme,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useColorScheme,
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
-import { Colors, FontSizes, Spacing } from "@/constants/theme";
-import AlabaLogo from "@/components/AlabaLogo";
 
 const { width } = Dimensions.get("window");
 
@@ -49,6 +49,14 @@ interface SignupForm {
   driverPhone?: string;
 }
 
+type FieldProps = {
+  field: {
+    onChange: (value: string) => void;
+    onBlur: () => void;
+    value: string;
+  };
+};
+
 export default function SignupScreen() {
   const router = useRouter();
   const { login } = useAuth();
@@ -68,7 +76,6 @@ export default function SignupScreen() {
 
   // Theme colors
   const theme = {
-    // Add a visible orange accent to all backgrounds
     bgGradient: isDark
       ? (["#1a1a2e", "#FF8C42", "#16213e", "#0f172a"] as readonly [
           string,
@@ -132,15 +139,49 @@ export default function SignupScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Note: Backend validation endpoints don't exist yet
-  // Phone/email uniqueness will be validated on submit
-
-  // Submit handler
   const onSubmit = async (data: SignupForm) => {
     setIsLoading(true);
     setError(null);
 
     try {
+      if (data.password !== data.confirm) {
+        setError("Passwords do not match");
+        setIsLoading(false);
+        return;
+      }
+
+      if (data.password.length < 6) {
+        setError("Password must be at least 6 characters long");
+        setIsLoading(false);
+        return;
+      }
+
+      if (data.role === "company") {
+        if (
+          !data.companyName ||
+          !data.registrationNumber ||
+          !data.companyAddress ||
+          !data.companyPhone
+        ) {
+          setError("Please fill in all required company fields");
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      if (data.role === "driver") {
+        if (
+          !data.licenseNumber ||
+          !data.vehicleNumber ||
+          !data.driverAddress ||
+          !data.driverPhone
+        ) {
+          setError("Please fill in all required driver fields");
+          setIsLoading(false);
+          return;
+        }
+      }
+
       const roleMapping: Record<string, string> = {
         buyer: "buyer",
         seller: "seller",
@@ -151,27 +192,29 @@ export default function SignupScreen() {
       const mappedRole = roleMapping[data.role] || "buyer";
 
       const body = {
-        email: data.email,
+        email: data.email.toLowerCase().trim(),
         password: data.password,
-        firstName: data.firstname,
-        lastName: data.lastname,
-        phone: data.phone,
+        firstName: data.firstname.trim(),
+        lastName: data.lastname.trim(),
+        phone: data.phone.trim(),
         countrycode: data.code,
         role: mappedRole,
         ...(mappedRole === "company" && {
-          companyName: data.companyName,
-          companyDescription: data.companyDescription,
-          registrationNumber: data.registrationNumber,
-          companyAddress: data.companyAddress,
-          companyPhone: data.companyPhone,
+          companyName: data.companyName?.trim(),
+          companyDescription: data.companyDescription?.trim(),
+          registrationNumber: data.registrationNumber?.trim(),
+          companyAddress: data.companyAddress?.trim(),
+          companyPhone: data.companyPhone?.trim(),
         }),
         ...(mappedRole === "driver" && {
-          licenseNumber: data.licenseNumber,
-          vehicleNumber: data.vehicleNumber,
-          driverAddress: data.driverAddress,
-          driverPhone: data.driverPhone,
+          licenseNumber: data.licenseNumber?.trim(),
+          vehicleNumber: data.vehicleNumber?.trim(),
+          driverAddress: data.driverAddress?.trim(),
+          driverPhone: data.driverPhone?.trim(),
         }),
       };
+
+      console.log("📋 Signup payload:", { ...body, password: "***" });
 
       const signupRes = await apiClient.post<any>(API.SIGNUP, body);
 
@@ -182,14 +225,36 @@ export default function SignupScreen() {
           text2: "Please login to continue",
         });
 
+        console.log("✅ Signup successful, redirecting to login");
+
         setTimeout(() => {
           router.replace("/login");
         }, 1500);
       } else {
-        setError(signupRes?.message || "Signup failed.");
+        const errorMsg =
+          signupRes?.message || "Signup failed. Please try again.";
+        console.error("❌ Signup failed:", errorMsg);
+        setError(errorMsg);
+
+        Toast.show({
+          type: "error",
+          text1: "Signup Failed",
+          text2: errorMsg,
+        });
       }
     } catch (err: any) {
-      setError(err?.message || "Something went wrong");
+      const errorMsg =
+        err?.message ||
+        err?.response?.data?.message ||
+        "Something went wrong. Please check your connection and try again.";
+      console.error("❌ Signup error:", errorMsg, err);
+      setError(errorMsg);
+
+      Toast.show({
+        type: "error",
+        text1: "Error",
+        text2: errorMsg,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -265,7 +330,9 @@ export default function SignupScreen() {
                     control={control}
                     name="firstname"
                     rules={{ required: "First name is required" }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[
@@ -312,7 +379,9 @@ export default function SignupScreen() {
                     control={control}
                     name="lastname"
                     rules={{ required: "Last name is required" }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[
@@ -406,7 +475,9 @@ export default function SignupScreen() {
                               ? "Company name is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -455,7 +526,9 @@ export default function SignupScreen() {
                               ? "Registration number is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -504,7 +577,9 @@ export default function SignupScreen() {
                               ? "Company address is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -558,7 +633,9 @@ export default function SignupScreen() {
                             message: "Please enter a valid phone number",
                           },
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -619,7 +696,9 @@ export default function SignupScreen() {
                               ? "License number is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -668,7 +747,9 @@ export default function SignupScreen() {
                               ? "Vehicle number is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -717,7 +798,9 @@ export default function SignupScreen() {
                               ? "Driver address is required"
                               : false,
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -771,7 +854,9 @@ export default function SignupScreen() {
                             message: "Please enter a valid phone number",
                           },
                         }}
-                        render={({ field: { onChange, onBlur, value } }) => (
+                        render={({
+                          field: { onChange, onBlur, value },
+                        }: FieldProps) => (
                           <View>
                             <View
                               style={[
@@ -826,7 +911,9 @@ export default function SignupScreen() {
                         message: "Invalid email",
                       },
                     }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[
@@ -875,7 +962,9 @@ export default function SignupScreen() {
                     control={control}
                     name="phone"
                     rules={{ required: "Phone number is required" }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[
@@ -929,7 +1018,9 @@ export default function SignupScreen() {
                         message: "Minimum 6 characters",
                       },
                     }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[
@@ -991,7 +1082,9 @@ export default function SignupScreen() {
                       validate: (value) =>
                         value === watch("password") || "Passwords do not match",
                     }}
-                    render={({ field: { onChange, onBlur, value } }) => (
+                    render={({
+                      field: { onChange, onBlur, value },
+                    }: FieldProps) => (
                       <View>
                         <View
                           style={[

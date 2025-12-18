@@ -10,6 +10,7 @@ import {
   Animated,
   useColorScheme,
   Dimensions,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -402,9 +403,23 @@ export default function DriverInvitations() {
             : ["#FFFFFF", "#FFF5F0", "#FFE8DC", "#FFDAC8"]
         }
         style={StyleSheet.absoluteFill}
+        pointerEvents="none"
       />
 
-      <ScreenHeader title="Company Invitations" />
+      <View style={styles.headerWrapper}>
+        <TouchableOpacity
+          style={[styles.backButton, { backgroundColor: theme.cardBg }]}
+          onPress={() => {
+            console.log("Back button pressed - navigating back");
+            router.back();
+          }}
+          activeOpacity={0.7}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Ionicons name="arrow-back" size={24} color={theme.text} />
+        </TouchableOpacity>
+        <ScreenHeader title="Company Invitations" />
+      </View>
 
       <ScrollView
         style={styles.scrollView}
@@ -452,6 +467,10 @@ export default function DriverInvitations() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  headerWrapper: {
+    position: "relative",
+    zIndex: 100,
   },
   centerContainer: {
     flex: 1,
@@ -596,13 +615,20 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   backButton: {
-    flexDirection: "row",
+    position: "absolute",
+    left: 16,
+    top: Platform.OS === "ios" ? 50 : 12,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginTop: 16,
+    justifyContent: "center",
+    zIndex: 200,
+    elevation: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
   backButtonText: {
     color: "#fff",

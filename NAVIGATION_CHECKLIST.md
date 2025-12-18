@@ -6,6 +6,10 @@ Use this checklist to get your navigation system running.
 
 ## 📋 Pre-Launch Checklist
 
+4165986498326514
+09/30
+Emeka Ikwukeme
+
 ### **Step 1: Google Maps API Setup** ⏱️ 10 minutes
 
 - [ ] Go to [Google Cloud Console](https://console.cloud.google.com/)

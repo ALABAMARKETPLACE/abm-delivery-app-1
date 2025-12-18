@@ -33,7 +33,8 @@ export default function LoginScreen() {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
-  const { login, loading } = useAuth();
+  const [resetLoading, setResetLoading] = useState(false);
+  const { login, loginWithGoogle, loading } = useAuth();
   const router = useRouter();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -76,6 +77,8 @@ export default function LoginScreen() {
     control,
     handleSubmit,
     formState: { errors },
+    setValue,
+    watch,
   } = useForm<LoginCredentials>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -91,11 +94,12 @@ export default function LoginScreen() {
 
         if (savedRememberMe === "true" && savedEmail) {
           setRememberMe(true);
-          // Pre-fill email field
-          control._formValues.email = savedEmail;
+          // Properly set form value using setValue
+          setValue("email", savedEmail);
+          console.log("✅ Restored saved email:", savedEmail);
         }
       } catch (error) {
-        console.error("Error loading saved credentials:", error);
+        console.error("❌ Error loading saved credentials:", error);
       }
     };
 
@@ -158,154 +162,233 @@ export default function LoginScreen() {
       }
 
       const result = await login(data);
-      if (result.success) {
+      if (result.success && result.data?.user) {
+        const userRole = result.data.user.role?.toLowerCase();
+
+        // Navigate based on user role
+        const navigationTarget =
+          userRole === "delivery_company" || userRole === "company"
+            ? "/company-dashboard"
+            : userRole === "driver"
+              ? "/driver-dashboard"
+              : "/(drawer)";
+
+        console.log("✅ Login successful, navigating to:", navigationTarget);
+
         setTimeout(() => {
-          router.replace("/(drawer)");
-        }, 500);
+          router.replace(navigationTarget);
+        }, 300);
       } else {
-        Alert.alert("Login Failed", result.error || "Invalid credentials");
+        const errorMessage = result.error || "Invalid email or password";
+        console.error("❌ Login failed:", errorMessage);
+        Alert.alert("Login Failed", errorMessage, [
+          { text: "OK", onPress: () => {} },
+        ]);
       }
     },
     [login, router, rememberMe]
   );
 
-  const handleForgotPassword = useCallback(() => {
-    // Use a more compatible approach for React Native
-    const emailInput = control._formValues.email || "";
-
-    Alert.alert(
-      "Reset Password",
-      "Enter your email address to receive password reset instructions.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Continue",
-          onPress: () => {
-            // Show input dialog (iOS) or use the pre-filled email
-            if (Platform.OS === "ios") {
-              Alert.prompt(
-                "Enter Email",
-                "We'll send you a password reset link",
-                [
-                  { text: "Cancel", style: "cancel" },
-                  {
-                    text: "Send Link",
-                    onPress: async (email?: string) => {
-                      await sendPasswordResetEmail(email || emailInput);
-                    },
-                  },
-                ],
-                "plain-text",
-                emailInput
-              );
-            } else {
-              // For Android, use the email from the form
-              sendPasswordResetEmail(emailInput);
-            }
-          },
-        },
-      ]
-    );
-  }, [control._formValues.email]);
-
-  const sendPasswordResetEmail = async (email: string) => {
-    if (!email || !email.includes("@")) {
-      Alert.alert("Error", "Please enter a valid email address");
-      return;
-    }
+  const sendPasswordResetEmail = useCallback(async (email: string) => {
+    setResetLoading(true);
 
     try {
+      console.log("📧 Sending password reset to:", email);
       const response = await AuthService.forgotPassword(email);
 
       if (response.success) {
+        console.log("✅ Password reset email sent successfully");
         Alert.alert(
-          "Success",
-          "Password reset link has been sent to your email. Please check your inbox."
+          "Reset Link Sent",
+          `Password reset instructions have been sent to ${email}.\n\nPlease check your email (including spam folder) and follow the link to reset your password.`,
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                // No longer need to set resetEmail since we removed it
+              },
+            },
+          ]
         );
       } else {
+        console.error("❌ Reset email failed:", response.message);
         Alert.alert(
           "Error",
-          response.message || "Failed to send reset link. Please try again."
+          response.message ||
+            "Failed to send reset link. Please try again or contact support.",
+          [
+            {
+              text: "Retry",
+              onPress: () => sendPasswordResetEmail(email),
+            },
+            { text: "Cancel", style: "cancel" },
+          ]
         );
       }
-    } catch {
+    } catch (error) {
+      console.error("❌ Password reset error:", error);
+      const errorMsg =
+        error instanceof Error ? error.message : "Connection error";
       Alert.alert(
-        "Error",
-        "Unable to process your request. Please check your connection and try again."
+        "Connection Error",
+        `Unable to send reset link: ${errorMsg}\n\nPlease check your internet connection and try again.`,
+        [
+          {
+            text: "Retry",
+            onPress: () => sendPasswordResetEmail(email),
+          },
+          { text: "Cancel", style: "cancel" },
+        ]
       );
+    } finally {
+      setResetLoading(false);
     }
-  };
+  }, []);
+
+  const handleForgotPassword = useCallback(async () => {
+    const currentEmail = watch("email") || "";
+
+    if (!currentEmail) {
+      Alert.alert(
+        "Email Required",
+        "Please enter your email address in the login form first.",
+        [
+          {
+            text: "OK",
+            onPress: () => setFocusedField("email"),
+          },
+        ]
+      );
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(currentEmail)) {
+      Alert.alert("Invalid Email", "Please enter a valid email address.", [
+        {
+          text: "OK",
+          onPress: () => setFocusedField("email"),
+        },
+      ]);
+      return;
+    }
+
+    // Show confirmation before sending reset link
+    Alert.alert(
+      "Reset Password",
+      `We'll send a password reset link to ${currentEmail}. Continue?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Send Reset Link",
+          onPress: () => sendPasswordResetEmail(currentEmail),
+          style: "default",
+        },
+      ]
+    );
+  }, [watch, sendPasswordResetEmail]);
+
+  const handleGoogleSignIn = useCallback(async () => {
+    setSocialLoading("google");
+    try {
+      const result = await loginWithGoogle();
+
+      if (result.success && result.data?.user) {
+        const userRole = result.data.user.role?.toLowerCase();
+
+        // Navigate based on user role
+        const navigationTarget =
+          userRole === "delivery_company" || userRole === "company"
+            ? "/company-dashboard"
+            : userRole === "driver"
+              ? "/driver-dashboard"
+              : "/(drawer)";
+
+        console.log(
+          "🚀 Google Sign-In successful. Navigating user to:",
+          navigationTarget
+        );
+
+        setTimeout(() => {
+          router.replace(navigationTarget);
+        }, 300);
+      } else {
+        const errorMessage =
+          result.error || "Google sign-in failed. Please try again.";
+        console.error("❌ Google Sign-In failed:", errorMessage);
+
+        // Categorize error type
+        const isConfigError =
+          errorMessage.toLowerCase().includes("credentials invalid") ||
+          errorMessage.toLowerCase().includes("not configured") ||
+          errorMessage.toLowerCase().includes("sha1") ||
+          errorMessage.toLowerCase().includes("package name");
+
+        const isNetworkIssue =
+          errorMessage.toLowerCase().includes("network") ||
+          errorMessage.toLowerCase().includes("play services") ||
+          errorMessage.toLowerCase().includes("cannot reach");
+
+        // Show appropriate error dialog
+        if (isConfigError) {
+          Alert.alert(
+            "Configuration Error",
+            "Google Sign-In is not properly configured. This is a setup issue that requires development team assistance.",
+            [
+              {
+                text: "Contact Support",
+                onPress: () => setSocialLoading(null),
+              },
+              {
+                text: "Try Email Login",
+                onPress: () => setSocialLoading(null),
+              },
+            ]
+          );
+        } else if (isNetworkIssue) {
+          Alert.alert("Connection Issue", errorMessage, [
+            { text: "Retry", onPress: handleGoogleSignIn },
+            { text: "Cancel", onPress: () => setSocialLoading(null) },
+          ]);
+        } else {
+          Alert.alert("Sign-In Failed", errorMessage, [
+            { text: "Retry", onPress: handleGoogleSignIn },
+            { text: "Cancel", onPress: () => setSocialLoading(null) },
+          ]);
+        }
+      }
+    } catch (error) {
+      const errorMsg =
+        error instanceof Error ? error.message : "An unexpected error occurred";
+      console.error("❌ Google Sign-In exception:", errorMsg);
+      Alert.alert(
+        "Connection Error",
+        "Unable to complete sign-in. Please verify: 1) WiFi/mobile data is enabled, 2) Google Play Services is updated.",
+        [
+          { text: "Retry", onPress: handleGoogleSignIn },
+          { text: "Cancel", onPress: () => setSocialLoading(null) },
+        ]
+      );
+    } finally {
+      setSocialLoading(null);
+    }
+  }, [loginWithGoogle, router]);
 
   const handleSocialLogin = useCallback(
     async (provider: "google" | "facebook") => {
-      setSocialLoading(provider);
-      try {
-        // Note: For production, you would integrate:
-        // - Google: @react-native-google-signin/google-signin
-        // - Facebook: react-native-fbsdk-next
-
-        // Simulated OAuth flow - replace with actual OAuth library
-        const oauthToken = await simulateOAuthFlow(provider);
-
-        if (oauthToken) {
-          // Call backend with OAuth token
-          const response = await fetch(
-            `${process.env.EXPO_PUBLIC_API_URL || "http://localhost:3002"}/api/v1/auth/social-login`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                provider,
-                token: oauthToken,
-              }),
-            }
-          );
-
-          const result = await response.json();
-
-          if (result.success && result.data) {
-            // Store tokens and navigate
-            const { user, tokens } = result.data;
-            await AsyncStorage.setItem("user", JSON.stringify(user));
-            await AsyncStorage.setItem("accessToken", tokens.accessToken);
-            await AsyncStorage.setItem("refreshToken", tokens.refreshToken);
-
-            Alert.alert("Success", "Signed in successfully!");
-            setTimeout(() => {
-              router.replace("/(drawer)");
-            }, 500);
-          } else {
-            throw new Error(result.message || "Authentication failed");
-          }
-        }
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Failed to sign in";
-        Alert.alert(
-          "Authentication Error",
-          `${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in is not configured yet. ${errorMessage}`
-        );
-      } finally {
-        setSocialLoading(null);
+      if (provider === "google") {
+        return handleGoogleSignIn();
       }
-    },
-    [router]
-  );
 
-  // Simulate OAuth flow - replace with actual OAuth library integration
-  const simulateOAuthFlow = async (
-    provider: string
-  ): Promise<string | null> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        // In production, this would return the actual OAuth token from Google/Facebook
-        // For now, return null to show the configuration message
-        resolve(null);
-      }, 1500);
-    });
-  };
+      // Facebook login not implemented yet
+      Alert.alert(
+        "Coming Soon",
+        "Facebook sign-in will be available in a future update."
+      );
+    },
+    [handleGoogleSignIn]
+  );
 
   return (
     <View style={styles.container}>
@@ -523,15 +606,16 @@ export default function LoginScreen() {
 
                 <TouchableOpacity
                   onPress={handleForgotPassword}
+                  disabled={resetLoading || loading}
                   activeOpacity={0.7}
                 >
                   <Text
                     style={[
                       styles.forgotPasswordText,
-                      { color: theme.primary },
+                      { color: theme.primary, opacity: resetLoading ? 0.6 : 1 },
                     ]}
                   >
-                    Forgot Password?
+                    {resetLoading ? "Sending Reset..." : "Forgot Password?"}
                   </Text>
                 </TouchableOpacity>
               </View>

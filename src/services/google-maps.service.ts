@@ -110,6 +110,94 @@ export interface DistanceMatrixResponse {
 class GoogleMapsService {
   private baseUrl = "https://maps.googleapis.com/maps/api";
 
+  constructor() {
+    this.validateConfiguration();
+  }
+
+  /**
+   * Validate Google Maps API configuration at startup
+   */
+  private validateConfiguration(): void {
+    if (!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY.trim() === "") {
+      console.error(
+        `
+❌ CRITICAL: Google Maps API Key is not configured!
+
+FIX THIS:
+
+1. Create/find your API key:
+   - Go to https://console.cloud.google.com/
+   - Create a new project
+   - Enable: Directions API, Distance Matrix API, Maps SDKs
+   - Create API Key in Credentials section
+
+2. Add to .env file in project root:
+   EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=YOUR_API_KEY_HERE
+
+3. Rebuild the app:
+   npx expo prebuild --clean
+   npx expo run:android
+
+Current .env location:
+/Users/macbook/Desktop/delivery-app/abm-delivery-app/.env
+      `
+      );
+      return;
+    }
+
+    console.log("✅ Google Maps API Key configured:", {
+      keyLength: GOOGLE_MAPS_API_KEY.length,
+      keyPreview: GOOGLE_MAPS_API_KEY.substring(0, 20) + "...",
+    });
+  }
+
+  /**
+   * Test API connectivity and permissions
+   * Call this to diagnose API configuration issues
+   */
+  async testAPIConnection(): Promise<{
+    isValid: boolean;
+    directionsAPI: boolean;
+    error?: string;
+  }> {
+    try {
+      // Test with simple coordinates
+      const testOrigin = { latitude: 6.5244, longitude: 3.3792 }; // Lagos
+      const testDest = { latitude: 6.55, longitude: 3.4 }; // Lagos
+
+      const response = await axios.get<DirectionsResponse>(
+        `${this.baseUrl}/directions/json`,
+        {
+          params: {
+            origin: `${testOrigin.latitude},${testOrigin.longitude}`,
+            destination: `${testDest.latitude},${testDest.longitude}`,
+            key: GOOGLE_MAPS_API_KEY,
+          },
+        }
+      );
+
+      console.log("📊 API Test Response:", {
+        status: response.data.status,
+        error: response.data.error_message,
+        hasRoutes: (response.data.routes?.length || 0) > 0,
+      });
+
+      return {
+        isValid: response.data.status === "OK",
+        directionsAPI: response.data.status === "OK",
+        error: response.data.error_message,
+      };
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error("❌ API Test Failed:", errorMsg);
+      return {
+        isValid: false,
+        directionsAPI: false,
+        error: errorMsg,
+      };
+    }
+  }
+
   /**
    * Get directions between two points
    * @param origin Starting coordinates
@@ -124,22 +212,199 @@ class GoogleMapsService {
     alternatives: boolean = true
   ): Promise<DirectionsResponse> {
     try {
+      // Defensive check
+      if (!origin || !destination) {
+        console.error("❌ Missing origin or destination:", {
+          origin,
+          destination,
+        });
+        throw new Error("Origin and destination coordinates are required");
+      }
+
+      // Validate coordinates format
+      const isValidCoord = (coord: Coordinates, label: string): boolean => {
+        const { latitude, longitude } = coord;
+        const validLat =
+          Number.isFinite(latitude) &&
+          latitude !== 0 &&
+          Math.abs(latitude) <= 90;
+        const validLng =
+          Number.isFinite(longitude) &&
+          longitude !== 0 &&
+          Math.abs(longitude) <= 180;
+
+        if (!validLat || !validLng) {
+          console.error(`❌ Invalid ${label}:`, { latitude, longitude });
+          return false;
+        }
+
+        // Lagos region check (rough bounds)
+        const inLagos =
+          latitude >= 5.5 &&
+          latitude <= 7.0 &&
+          longitude >= 2.5 &&
+          longitude <= 4.0;
+
+        if (!inLagos) {
+          console.warn(`⚠️ ${label} may be outside Lagos region:`, {
+            latitude,
+            longitude,
+          });
+        }
+
+        return true;
+      };
+
+      if (!isValidCoord(origin, "Origin")) {
+        throw new Error(
+          `Invalid origin coordinates: lat=${origin.latitude}, lng=${origin.longitude}`
+        );
+      }
+
+      if (!isValidCoord(destination, "Destination")) {
+        throw new Error(
+          `Invalid destination coordinates: lat=${destination.latitude}, lng=${destination.longitude}`
+        );
+      }
+
       const url = `${this.baseUrl}/directions/json`;
       const params = {
         origin: `${origin.latitude},${origin.longitude}`,
         destination: `${destination.latitude},${destination.longitude}`,
         mode,
         alternatives: alternatives.toString(),
-        departure_time: "now", // For traffic-aware routing
+        departure_time: "now",
         traffic_model: "best_guess",
         key: GOOGLE_MAPS_API_KEY,
       };
 
-      console.log("🗺️ Fetching directions:", params);
+      console.log("🗺️ Fetching directions with params:", {
+        origin: params.origin,
+        destination: params.destination,
+        mode,
+        apiKey: GOOGLE_MAPS_API_KEY?.substring(0, 20) + "...",
+      });
+
+      console.log("📍 Raw coordinate values:", {
+        origin: {
+          lat: origin.latitude,
+          lng: origin.longitude,
+          type: typeof origin.latitude,
+        },
+        destination: {
+          lat: destination.latitude,
+          lng: destination.longitude,
+          type: typeof destination.latitude,
+        },
+      });
 
       const response = await axios.get<DirectionsResponse>(url, { params });
 
+      console.log("📊 Google Maps API Response:", {
+        status: response.data.status,
+        routeCount: response.data.routes?.length || 0,
+        errorMessage: response.data.error_message,
+      });
+
       if (response.data.status !== "OK") {
+        if (response.data.status === "ZERO_RESULTS") {
+          console.error("❌ ZERO_RESULTS - Debugging info:", {
+            origin: params.origin,
+            destination: params.destination,
+            originType: typeof origin.latitude,
+            destType: typeof destination.latitude,
+            fullResponse: response.data,
+          });
+          throw new Error(
+            "No route found between these locations. Ensure both points are within the same region (e.g., Lagos). Try selecting different pickup/delivery addresses."
+          );
+        }
+        if (response.data.status === "REQUEST_DENIED") {
+          console.error(
+            "❌ REQUEST_DENIED - API Configuration Issue:",
+            response.data.error_message
+          );
+
+          // Detailed troubleshooting guide
+          const troubleshootingGuide = `
+╔════════════════════════════════════════════════════════════════╗
+║  🔧 CRITICAL: Directions API Access Denied                    ║
+╚════════════════════════════════════════════════════════════════╝
+
+✅ THIS REQUIRES IMMEDIATE ACTION:
+
+STEP 1: Verify API Key is Valid
+   - Current Key: ${GOOGLE_MAPS_API_KEY?.substring(0, 25)}...
+   - Is Set: ${GOOGLE_MAPS_API_KEY ? "YES" : "NO - CRITICAL!"}
+   - Error from Google: ${response.data.error_message}
+
+STEP 2: Check Google Cloud Console
+   1. Open: https://console.cloud.google.com/
+   2. Find your project (search top-left for project dropdown)
+   3. Go to APIs & Services > Enabled APIs
+   4. Ensure ENABLED:
+      ✓ Maps SDK for Android
+      ✓ Maps SDK for iOS
+      ✓ Directions API ⭐ (THIS IS REQUIRED!)
+      ✓ Distance Matrix API
+   
+   If NOT enabled:
+      - Click "Enable APIs and Services"
+      - Search each API above
+      - Click "Enable" for each
+
+STEP 3: Check API Key Restrictions
+   1. Go to APIs & Services > Credentials
+   2. Click on your API Key (preview: ${GOOGLE_MAPS_API_KEY?.substring(0, 10)}...)
+   3. Under "API Restrictions":
+      - If restricted: Add "Directions API"
+      - If unrestricted: Leave as "Don't restrict key"
+   4. Save changes
+
+STEP 4: Wait & Rebuild
+   - Changes take 2-3 minutes to propagate
+   - Rebuild app: npx expo prebuild --clean
+   - Run: npx expo run:android
+
+📋 DEBUGGING CHECKLIST:
+
+   [ ] Directions API shows "Enabled" in Google Cloud
+   [ ] API Key has Directions API in restrictions (or unrestricted)
+   [ ] API Key is the right one (check key preview)
+   [ ] .env file has EXPO_PUBLIC_GOOGLE_MAPS_API_KEY set
+   [ ] App was rebuilt after enabling APIs
+   [ ] It's been 2+ minutes since enabling the API
+
+🔗 RESOURCES:
+   - Google Cloud Console: https://console.cloud.google.com/
+   - Enable APIs Guide: https://cloud.google.com/docs/authentication/gapic/getting-started
+   - API Key Setup: https://developers.google.com/maps/gmp-get-started
+
+❌ Still not working? Check Google Cloud billing:
+   - API might be disabled due to lack of billing
+   - Even though Directions API has free tier, account needs billing enabled
+   - Go to: https://console.cloud.google.com/billing
+   - Ensure billing is enabled for this project
+          `;
+
+          console.error(troubleshootingGuide);
+
+          // Log the actual API response for debugging
+          console.error("📊 Full API Response:", {
+            status: response.data.status,
+            error_message: response.data.error_message,
+            request_url: url,
+            request_params: {
+              origin: params.origin,
+              destination: params.destination,
+              mode: params.mode,
+            },
+          });
+
+          throw new Error(
+            `Directions API access denied (${response.data.error_message}). Check console logs and Google Cloud Console configuration.`
+          );
+        }
         throw new Error(
           `Directions API error: ${response.data.status} - ${response.data.error_message || "Unknown error"}`
         );

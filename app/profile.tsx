@@ -100,7 +100,7 @@ export default function ProfileScreen() {
   // Theme
   const theme = {
     bgGradient: isDark
-      ? (["#0f172a", "#1e293b", "#0f172a"] as const)
+      ? (["#1a1a2e", "#16213e", "#0f172a"] as const)
       : (["#FFFFFF", "#FFF5F0", "#FFE8DC", "#FFDAC8"] as const),
     cardBg: isDark ? "#1e293b" : "#FFFFFF",
     text: isDark ? "#f1f5f9" : "#1e293b",

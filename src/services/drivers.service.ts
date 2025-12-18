@@ -255,7 +255,16 @@ export class DriversService {
     driverId: string,
     orderId: string
   ): Promise<ApiResponse<any>> {
-    return apiClient.post(`/drivers/assign`, { orderId, driverId });
+    console.log("🌐 DriversService.assignToOrder called");
+    console.log("   Payload:", { orderId, driverId });
+    console.log("   Endpoint: POST /drivers/assign");
+
+    const result = await apiClient.post(`/drivers/assign`, {
+      orderId,
+      driverId,
+    });
+    console.log("   Response:", result);
+    return result;
   }
 
   // Update Driver Location
@@ -264,6 +273,16 @@ export class DriversService {
     longitude: number
   ): Promise<ApiResponse<Driver>> {
     return apiClient.post("/drivers/location", { latitude, longitude });
+  }
+
+  // Get All Driver Locations (Company)
+  static async getAllDriverLocations(): Promise<ApiResponse<any>> {
+    return apiClient.get("/tracking/all-drivers");
+  }
+
+  // Get Driver Location by ID (Company)
+  static async getDriverLocation(driverId: string): Promise<ApiResponse<any>> {
+    return apiClient.get(`/tracking/driver/${driverId}/location`);
   }
 }
 
